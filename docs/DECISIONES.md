@@ -24,3 +24,5 @@
 | D-16 | 2026-11-24 | Posicionamiento: bienestar, no diagnóstico (evitar ser software como dispositivo médico) | Evitar registro COFEPRIS | Vigente |
 | D-17 | 2026-11-24 | Identidad visual "brasa y carbón", modo oscuro por defecto | Uso en gimnasio, temprano | Vigente |
 | D-18 | 2026-11-24 | Squash cuenta como sesión de alta intensidad, con chequeo de síntomas previo en ≥ 40 años | Riesgo cardiovascular documentado | Vigente |
+| D-19 | 2026-12-01 | Expo SDK 58 (React Native 0.88, React 19.3) en lugar del SDK 52 del repo base | El SDK 52 estaba 6 versiones atrás; migrar antes de construir es barato. Versiones fijadas por `expo install` (tabla oficial del SDK) | Vigente |
+| D-20 | 2026-12-01 | Login nativo: `expo-apple-authentication` + `@react-native-google-signin/google-signin` con `signInWithIdToken` de Supabase; además correo y contraseña | Experiencia nativa; Apple exige su botón si se ofrece Google en iOS. Requiere *dev build* (no Expo Go) | Vigente |

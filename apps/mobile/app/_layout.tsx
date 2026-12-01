@@ -1,19 +1,68 @@
-// Raíz de la navegación: proveedor de datos (React Query) + pila de pantallas.
-// Si el usuario no ha terminado el onboarding, lo mandamos ahí primero.
+// ============================================================
+// Raíz de la navegación: proveedor de datos (React Query) + guard.
+// ------------------------------------------------------------
+// El guard decide qué pantallas EXISTEN según el estado:
+//   sin sesión                    → solo /acceso
+//   con sesión, perfil incompleto → /onboarding (+ /perfil para poder salir)
+//   con sesión, perfil completo   → pestañas (+ /perfil)
+// Usa Stack.Protected de Expo Router: si el usuario está en una
+// pantalla que deja de estar permitida, lo redirige solo.
+// ============================================================
 import { Stack } from "expo-router";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useTheme } from "../src/theme";
-
-const queryClient = new QueryClient();
+import { queryClient } from "../src/lib/query-client";
+import { isNetworkError } from "../src/lib/network";
+import { ScreenState } from "../src/components/ScreenState";
+import { useAuthListener, useSessionReady, useSessionValue } from "../src/features/auth/use-session";
+import { useProfileStatus } from "../src/features/auth/use-profile-status";
 
 export default function RootLayout() {
-  const { color } = useTheme();
   return (
     <QueryClientProvider client={queryClient}>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="onboarding/index" options={{ gestureEnabled: false }} />
-      </Stack>
+      <RootNavigator />
     </QueryClientProvider>
+  );
+}
+
+function RootNavigator() {
+  const { color } = useTheme();
+  useAuthListener(); // escucha login / logout durante toda la vida de la app
+  const ready = useSessionReady();
+  const session = useSessionValue();
+  const profile = useProfileStatus(session?.user.id);
+
+  // 1) Leyendo la sesión guardada o consultando el perfil → cargando
+  if (!ready || (session && profile.isPending)) return <ScreenState kind="loading" />;
+
+  // 2) No pudimos saber si el perfil está completo → sin conexión o error, con reintento
+  if (session && profile.isError) {
+    return (
+      <ScreenState
+        kind={isNetworkError(profile.error) ? "offline" : "error"}
+        message={isNetworkError(profile.error) ? undefined : "No pudimos cargar tu perfil. Intenta de nuevo."}
+        onRetry={() => profile.refetch()}
+      />
+    );
+  }
+
+  const signedIn = !!session;
+  const complete = profile.data?.complete === true;
+
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="acceso" />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && !complete}>
+        <Stack.Screen name="onboarding/index" options={{ gestureEnabled: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && complete}>
+        <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="perfil" options={{ presentation: "modal" }} />
+      </Stack.Protected>
+    </Stack>
   );
 }

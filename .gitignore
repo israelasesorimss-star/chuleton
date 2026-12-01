@@ -2,3 +2,8 @@ node_modules/
 .env
 .expo/
 dist/
+# Generado por Expo al correr `expo start` (los tipos versionados están en apps/mobile/src/expo-types.d.ts)
+expo-env.d.ts
+# Carpetas nativas generadas por `expo prebuild` / `expo run:*` (se regeneran desde app.json)
+apps/mobile/ios/
+apps/mobile/android/
