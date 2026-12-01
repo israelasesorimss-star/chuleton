@@ -185,19 +185,21 @@ Reglas de verificación:
 | `bmrKatch` | `(weightKg, bodyFatPct)` | kcal en reposo |
 | `tdeeEstimate` | `(bmr, activity: "sedentario"\|"ligero"\|"moderado"\|"alto"\|"muy_alto")` | kcal/día |
 | `ageFromBirthdate` | `(birthdate "AAAA-MM-DD", today?)` | años cumplidos |
+| `localDateIso` | `(timeZone = "America/Mexico_City", now?)` | fecha de hoy "AAAA-MM-DD" en la zona del usuario (nunca UTC) |
 | `kcalFloor` | `(bmr)` | piso de kcal: el mayor entre TMB y `MIN_KCAL` |
 | `initialTargets` | `({ tdee, bmr, weightKg, goal, referenceWeightKg? })` | `{ kcal, proteinG, fatG, carbsG, reason }` |
 | `trendWeight` | `(points: {date, kg}[], alpha = 0.1)` | peso tendencial por día |
 | `adaptiveTdee` | `({ avgIntakeKcal, trendStartKg, trendEndKg, days ≥ 14 })` | gasto real kcal/día |
 | `weeklyAdjustment` | `({ current, bmr, weeklyTrendChangeKg, weeklyWaistChangeCm?, adherencePct, weightKg, goal })` | `{ next, changeKcal, reason }` |
 | `waistToHeight` | `(waistCm, heightCm)` | `{ ratio, category }` |
+| `healthyWaistMaxCm` | `(heightCm)` | cintura meta en cm (estatura × `WHTR_HEALTHY_MAX`) |
 | `parqEvaluate` | `(answers: Record<ParqKey, boolean>)` | `{ result: "apto"\|"precaucion"\|"referir", followUps, message }` |
 | `preMatchCheck` | `(age, { chestPain, unusualBreathlessness, dizziness })` | `{ ok, message }` |
 | `e1rm` | `(weightKg, reps)` | 1RM estimado (Epley) |
 | `proteinGap` | `(targetG, loggedG[])` | gramos faltantes promedio |
 | `shouldSuggestProduct` | `(targetG, last3DaysG[], foodSuggestionShown)` | `"nada"\|"comida"\|"producto"` |
 
-Constantes: `KCAL_PER_KG = 7700`, `MAX_WEEKLY_CHANGE = 150`, `MIN_KCAL = 1000`, `ACTIVITY_FACTORS`, `PARQ_GENERAL` (7 claves).
+Constantes: `KCAL_PER_KG = 7700`, `MAX_WEEKLY_CHANGE = 150`, `MIN_KCAL = 1000`, `WHTR_HEALTHY_MAX = 0.5`, `ACTIVITY_FACTORS`, `PARQ_GENERAL` (7 claves).
 `goal` válido: `perder_grasa | recomposicion | ganar_musculo | mantener` (igual que el enum `goal_t`).
 
 ---

@@ -1,10 +1,10 @@
 // Pruebas del motor de cálculo. Correr con: npm test (desde packages/core)
 import { describe, expect, it } from "vitest";
 import {
-  bmrMifflin, bmrKatch, tdeeEstimate, ageFromBirthdate,
+  bmrMifflin, bmrKatch, tdeeEstimate, ageFromBirthdate, localDateIso,
   initialTargets, MIN_KCAL, kcalFloor,
   trendWeight, adaptiveTdee, weeklyAdjustment,
-  waistToHeight, parqEvaluate, preMatchCheck, PARQ_GENERAL,
+  waistToHeight, healthyWaistMaxCm, parqEvaluate, preMatchCheck, PARQ_GENERAL,
   e1rm, proteinGap, shouldSuggestProduct,
 } from "../src/index.ts";
 
@@ -27,6 +27,13 @@ describe("energía", () => {
   });
   it("TDEE multiplica por factor de actividad", () => {
     expect(tdeeEstimate(1834, "moderado")).toBe(Math.round(1834 * 1.55));
+  });
+  it("fecha local de México, no UTC: a las 19:00 CDMX sigue siendo el mismo día", () => {
+    // 2026-12-02 01:00 UTC = 2026-12-01 19:00 en CDMX (UTC−6)
+    const noche = new Date("2026-12-02T01:00:00Z");
+    expect(noche.toISOString().slice(0, 10)).toBe("2026-12-02"); // lo que hacía el código antes
+    expect(localDateIso("America/Mexico_City", noche)).toBe("2026-12-01");
+    expect(localDateIso("America/Tijuana", noche)).toBe("2026-12-01");
   });
   it("edad cumplida respeta el cumpleaños", () => {
     expect(ageFromBirthdate("1982-12-01", new Date("2026-11-24T12:00:00Z"))).toBe(43);
@@ -125,6 +132,13 @@ describe("salud", () => {
     expect(waistToHeight(98, 175)).toEqual({ ratio: 0.56, category: "riesgo_aumentado" });
     expect(waistToHeight(85, 175).category).toBe("saludable");
     expect(waistToHeight(110, 175).category).toBe("riesgo_alto");
+  });
+  it("cintura meta = estatura × 0.5 (prototipo: 178 cm → 89 cm)", () => {
+    expect(healthyWaistMaxCm(178)).toBe(89);
+    expect(healthyWaistMaxCm(175)).toBe(87.5);
+    // Coherente con waistToHeight: justo debajo de la meta es "saludable"
+    expect(waistToHeight(healthyWaistMaxCm(178) - 1, 178).category).toBe("saludable");
+    expect(() => healthyWaistMaxCm(0)).toThrow();
   });
   it("PAR-Q+ sin síes = apto", () => {
     expect(parqEvaluate(noParq).result).toBe("apto");

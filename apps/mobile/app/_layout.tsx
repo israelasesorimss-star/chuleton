@@ -3,7 +3,7 @@
 // ------------------------------------------------------------
 // El guard decide qué pantallas EXISTEN según el estado:
 //   sin sesión                    → solo /acceso
-//   con sesión, perfil incompleto → /onboarding (+ /perfil para poder salir)
+//   con sesión, perfil incompleto → /onboarding y /paywall (+ /perfil para poder salir)
 //   con sesión, perfil completo   → pestañas (+ /perfil)
 // Usa Stack.Protected de Expo Router: si el usuario está en una
 // pantalla que deja de estar permitida, lo redirige solo.
@@ -56,6 +56,8 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={signedIn && !complete}>
         <Stack.Screen name="onboarding/index" options={{ gestureEnabled: false }} />
+        {/* El paywall vive aquí: al completar el perfil deja de estar permitido y el guard manda a pestañas */}
+        <Stack.Screen name="paywall" options={{ gestureEnabled: false }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && complete}>
         <Stack.Screen name="(tabs)" />

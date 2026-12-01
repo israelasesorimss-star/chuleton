@@ -38,11 +38,11 @@ chuleton/
 
 | Pieza | Estado |
 | --- | --- |
-| Motor de cálculo | 26 pruebas pasan; tipado estricto sin errores |
-| Base de datos | Migraciones 0001–0002 + seed corren en Postgres 16; 16 pruebas de seguridad pasan |
+| Motor de cálculo | 31 pruebas pasan; tipado estricto sin errores |
+| Base de datos | Migraciones 0001–0002 + seed corren en Postgres 16; 20 pruebas (RLS + flujo de onboarding) pasan |
 | Tokens de diseño | 18 combinaciones de color cumplen contraste ≥ 4.5:1 |
 | Edge Functions | 4 funciones; tipado verificado con `deno check`; falta probarlas con `supabase functions serve` |
-| App móvil | SDK 58; acceso (Apple, Google, correo), guard de sesión/onboarding y Perfil; tipado + 10 pruebas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
+| App móvil | SDK 58; acceso, guard, Perfil y onboarding completo (8 pasos + resultado + paywall vacío); tipado + 24 pruebas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
 
 ## Cómo arrancar (para el desarrollador)
 
