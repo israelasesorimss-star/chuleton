@@ -11,6 +11,8 @@ sleep 1
 cd "$(dirname "$0")/.."
 P="psql -h $DIR -p $PORT -U postgres -v ON_ERROR_STOP=1 -q"
 $P -f tests/00_supabase_shim.sql
-$P -f migrations/0001_init.sql && echo "Migración OK"
+# Aplica TODAS las migraciones en orden numérico (0001, 0002, …), como lo hace Supabase
+for m in migrations/*.sql; do $P -f "$m" && echo "Migración OK: $(basename "$m")"; done
 $P -f seed.sql && echo "Seed OK"
-$P -f tests/10_rls_test.sql 2>&1 | grep -E "PASS|FAIL|PRUEBAS"
+# Corre todas las pruebas numeradas (10_, 20_, …); el shim 00_ ya se aplicó arriba
+for t in tests/[1-9]*_test.sql; do $P -f "$t" 2>&1 | grep -E "PASS|FAIL|PRUEBAS|ERROR"; done
