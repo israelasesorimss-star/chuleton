@@ -1,0 +1,26 @@
+# Decisiones fijas (ADR)
+
+> Cada decisión aquí está **cerrada**. Una IA o desarrollador no la cambia; propone un cambio al dueño
+> con contexto, opciones y recomendación. Si se aprueba, se agrega una decisión nueva que reemplaza a la anterior
+> (no se borra la vieja: se marca "Reemplazada por D-XX").
+
+| ID | Fecha | Decisión | Por qué | Estado |
+| --- | --- | --- | --- | --- |
+| D-01 | 2026-11-24 | Usuario objetivo: adultos activos 35–55 años en México | Hueco de mercado: fuerza + nutrición mexicana + tamizaje | Vigente |
+| D-02 | 2026-11-24 | Stack: Expo (React Native, TS) + Supabase + RevenueCat | Un código para iOS/Android; Postgres con RLS para datos sensibles | Vigente |
+| D-03 | 2026-11-24 | iPhone primero; Android en fase 2 (se cotiza también lanzamiento conjunto) | iOS concentra el gasto en apps; pendiente revisar por Galaxy Watch del dueño | Vigente, en revisión |
+| D-04 | 2026-11-24 | Toda lógica de cálculo vive en `packages/core`, compartida app/servidor | Un solo resultado para la misma entrada; probado | Vigente |
+| D-05 | 2026-11-24 | Calorías iniciales: Mifflin-St Jeor (Katch-McArdle si hay % grasa) × factor de actividad | Ecuación más usada; se recalibra con datos reales | Vigente |
+| D-06 | 2026-11-24 | Ajuste semanal por peso tendencial y cintura; máx. ±150 kcal; nunca bajo TMB; sin ajuste con adherencia < 70% | Seguridad y estabilidad | Vigente |
+| D-07 | 2026-11-24 | Proteína por objetivo: 1.8 g/kg perder grasa, 1.7 recomposición, 1.6 ganar músculo, 1.4 mantener (rango ISSN 1.4–2.0) | Conservar músculo en déficit | Vigente |
+| D-08 | 2026-11-24 | Tamizaje PAR-Q+ obligatorio antes de entrenar; repetir cada 12 meses | Estándar mínimo de seguridad | Vigente |
+| D-09 | 2026-11-24 | Datos de salud = sensibles (LFPDPPP 2025): consentimiento expreso, RLS, exportar/borrar | Ley y confianza | Vigente |
+| D-10 | 2026-11-24 | Base de alimentos propia (SMAE + marcas mexicanas), validada por nutriólogo | Precisión local; evitar datos capturados por usuarios | Vigente |
+| D-11 | 2026-11-24 | Coach IA con Claude vía Edge Function; propone, el usuario aprueba | Seguridad y control | Vigente |
+| D-12 | 2026-11-24 | Coach humano solo en plan premium | Modelo de ingresos | Vigente |
+| D-13 | 2026-11-24 | Tienda: fase 1 afiliados, fase 2 marca propia, fase 3 vendedores verificados | Arranque sin inventario | Vigente |
+| D-14 | 2026-11-24 | Productos físicos se cobran fuera de la compra in-app | Apple 3.1.3(e) | Vigente |
+| D-15 | 2026-11-24 | La app no vende, recomienda ni dosifica medicamentos (incluido GLP-1) | Regulación y seguridad | Vigente |
+| D-16 | 2026-11-24 | Posicionamiento: bienestar, no diagnóstico (evitar ser software como dispositivo médico) | Evitar registro COFEPRIS | Vigente |
+| D-17 | 2026-11-24 | Identidad visual "brasa y carbón", modo oscuro por defecto | Uso en gimnasio, temprano | Vigente |
+| D-18 | 2026-11-24 | Squash cuenta como sesión de alta intensidad, con chequeo de síntomas previo en ≥ 40 años | Riesgo cardiovascular documentado | Vigente |

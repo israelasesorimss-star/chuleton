@@ -1,0 +1,64 @@
+# CHULETÓN — repositorio base
+
+App móvil de recomposición corporal para adultos activos en México: entrenamiento funcional,
+nutrición mexicana por equivalentes, ajuste semanal de calorías, coach IA + humano y tienda.
+
+**Antes de tocar código lee `CLAUDE.md`** (documento maestro: reglas, límites, protocolo anti-alucinación).
+Las tareas paso a paso están en `docs/PROMPTS.md`; las decisiones cerradas en `docs/DECISIONES.md`;
+el esquema real en `docs/SCHEMA.md`. Verificación total: `bash scripts/verify.sh`.
+
+Especificación completa: https://claude.ai/artifact/PTgGhc9DacY3N6tSZQpiJG · Prototipo: https://claude.ai/artifact/G3Dt8kaN5QHY3J14Pn7ndW
+
+## Qué hay aquí
+
+```
+chuleton/
+├── apps/mobile/                 App Expo (React Native + TypeScript, Expo Router)
+│   ├── app/(tabs)/              Hoy · Entrenar · Progreso · Coach · Tienda
+│   ├── app/onboarding/          Flujo de 7 bloques (estructura)
+│   └── src/                     Tema (tokens) y cliente Supabase
+├── CLAUDE.md / AGENTS.md      Documento maestro para IA y desarrolladores
+├── docs/                      SCHEMA.md (generado), DECISIONES.md, PROMPTS.md
+├── scripts/verify.sh          Verificación total (pruebas + reglas del documento maestro)
+├── packages/core/               Motor de cálculo compartido (app + servidor) — CON PRUEBAS
+│   ├── src/energy.ts            TMB (Mifflin, Katch), TDEE, edad
+│   ├── src/targets.ts           Metas iniciales: kcal, proteína, grasa, carbs
+│   ├── src/adaptive.ts          Peso tendencial, TDEE adaptativo, ajuste semanal
+│   ├── src/health.ts            Cintura/estatura, PAR-Q+, chequeo previo a squash
+│   └── src/strength.ts          1RM estimado, brecha de proteína, regla de tienda
+├── packages/design-tokens/      Colores, tipografía, espaciado + verificador de contraste
+└── supabase/
+    ├── migrations/0001_init.sql 32 tablas, RLS, consentimiento obligatorio para salud
+    ├── seed.sql                 Ejercicios, alimentos, receta y productos de ejemplo
+    ├── functions/               onboarding-complete · checkin-weekly · coach-ai · store-recommendations
+    └── tests/                   Pruebas de seguridad (RLS) en Postgres local
+```
+
+## Estado verificado
+
+| Pieza | Estado |
+| --- | --- |
+| Motor de cálculo | 26 pruebas pasan; tipado estricto sin errores |
+| Base de datos | Migración + seed corren en Postgres 16; 8 pruebas de seguridad pasan |
+| Tokens de diseño | 18 combinaciones de color cumplen contraste ≥ 4.5:1 |
+| Edge Functions | 4 funciones; tipado verificado con `deno check`; falta probarlas con `supabase functions serve` |
+| App móvil | Esqueleto de navegación y pantalla Hoy; falta `npm install` y correr en simulador |
+
+## Cómo arrancar (para el desarrollador)
+
+1. Instalar Node 20+, Supabase CLI y Expo (EAS CLI).
+2. `npm install` en la raíz.
+3. `npm test` (motor) · `npm run check:contrast` (colores) · `npm run db:test` (base de datos).
+4. `supabase start` → `supabase db reset` (aplica migración + seed).
+5. Copiar `.env.example` a `.env` y llenar URL y llave anon.
+6. `cd apps/mobile && npx expo install --fix && npx expo start`.
+7. Secretos del servidor: `supabase secrets set ANTHROPIC_API_KEY=... CLAUDE_MODEL=...`.
+8. Programar el cron de `checkin-weekly` (lunes 6:00, hora de México).
+
+## Antes de producción
+
+- Reemplazar alimentos y recetas de ejemplo por la base validada por nutriólogo(a).
+- Licencia de uso del PAR-Q+.
+- Aviso de privacidad, términos y textos de consentimiento revisados por abogado.
+- Integrar HealthKit / Health Connect (módulos nativos) y RevenueCat.
+- Pagos de productos físicos SIEMPRE fuera de la compra in-app (Apple 3.1.3(e)).

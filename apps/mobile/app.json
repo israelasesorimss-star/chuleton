@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "CHULETÓN",
+    "slug": "chuleton",
+    "scheme": "chuleton",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "mx.chuleton.app",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSHealthShareUsageDescription": "CHULETÓN lee pasos, sueño, frecuencia cardiaca y VO2máx para ajustar tu plan.",
+        "NSHealthUpdateUsageDescription": "CHULETÓN guarda tus entrenamientos en Salud.",
+        "NSCameraUsageDescription": "Para fotos de progreso y registrar comida.",
+        "NSPhotoLibraryUsageDescription": "Para elegir fotos de progreso."
+      },
+      "entitlements": { "com.apple.developer.healthkit": true }
+    },
+    "android": {
+      "package": "mx.chuleton.app",
+      "permissions": [
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_SLEEP",
+        "android.permission.health.READ_HEART_RATE",
+        "android.permission.health.READ_RESTING_HEART_RATE",
+        "android.permission.health.READ_WEIGHT"
+      ]
+    },
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": { "typedRoutes": true }
+  }
+}

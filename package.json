@@ -1,0 +1,11 @@
+{
+  "name": "chuleton",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "verify": "bash scripts/verify.sh",
+    "test": "npm --workspace @chuleton/core test",
+    "check:contrast": "node packages/design-tokens/check-contrast.mjs",
+    "db:test": "bash supabase/tests/run.sh"
+  }
+}
