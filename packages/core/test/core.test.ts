@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bmrMifflin, bmrKatch, tdeeEstimate, ageFromBirthdate,
-  initialTargets,
+  initialTargets, MIN_KCAL, kcalFloor,
   trendWeight, adaptiveTdee, weeklyAdjustment,
   waistToHeight, parqEvaluate, preMatchCheck, PARQ_GENERAL,
   e1rm, proteinGap, shouldSuggestProduct,
@@ -46,6 +46,19 @@ describe("metas iniciales", () => {
     const t = initialTargets({ tdee: 1500, bmr: 1400, weightKg: 60, goal: "perder_grasa" });
     expect(t.kcal).toBe(1400);
     expect(t.reason).toMatch(/mínimo seguro/);
+  });
+  // D-21: caso real que rompía el CHECK de la base (kcal >= 1000)
+  it("piso de 1000 kcal aunque la TMB sea menor (mujer 150 cm, 45 kg, 55 años, sedentaria)", () => {
+    const bmr = bmrMifflin("female", 45, 150, 55); // 952 kcal: menor que 1000
+    expect(bmr).toBeLessThan(MIN_KCAL);
+    const t = initialTargets({ tdee: tdeeEstimate(bmr, "sedentario"), bmr, weightKg: 45, goal: "perder_grasa" });
+    expect(t.kcal).toBe(1000);
+    expect(t.reason).toMatch(/mínimo seguro de 1000 kcal/);
+    expect(t.carbsG).toBeGreaterThanOrEqual(0); // los macros siguen cuadrando sin negativos
+  });
+  it("kcalFloor es el mayor entre TMB y 1000", () => {
+    expect(kcalFloor(952)).toBe(1000);
+    expect(kcalFloor(1834)).toBe(1834);
   });
   it("usa peso de referencia para proteína si se da", () => {
     const t = initialTargets({ tdee: 2800, bmr: 1800, weightKg: 120, goal: "recomposicion", referenceWeightKg: 90 });
@@ -93,6 +106,13 @@ describe("ajuste adaptativo", () => {
   it("bajando demasiado rápido: sube calorías", () => {
     const r = weeklyAdjustment({ ...base, weeklyTrendChangeKg: -1.6, adherencePct: 90 });
     expect(r.changeKcal).toBeGreaterThan(0);
+  });
+  it("respeta el piso de 1000 kcal cuando la TMB es menor (D-21)", () => {
+    const small = { kcal: 1080, proteinG: 81, fatG: 32, carbsG: 117, reason: "" };
+    const r = weeklyAdjustment({ current: small, bmr: 952, weightKg: 45, goal: "perder_grasa", weeklyTrendChangeKg: 0.3, adherencePct: 95 });
+    expect(r.next.kcal).toBe(1000);
+    expect(r.changeKcal).toBe(-80);
+    expect(r.next.proteinG).toBe(81); // la proteína no se toca
   });
   it("respeta el piso de TMB", () => {
     const r = weeklyAdjustment({ ...base, current: { ...current, kcal: 1900 }, weeklyTrendChangeKg: 0.3, adherencePct: 95 });
