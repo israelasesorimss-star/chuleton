@@ -1,5 +1,5 @@
 // ============================================================
-// Paso · Estilo de vida — SIN COLUMNAS: todo queda en el borrador local.
+// Paso · Estilo de vida → lifestyle_profiles (migración 0003).
 // Los dispositivos ayudan a preparar la Etapa 8 (HealthKit / Health Connect).
 // ============================================================
 import { Text, View } from "react-native";

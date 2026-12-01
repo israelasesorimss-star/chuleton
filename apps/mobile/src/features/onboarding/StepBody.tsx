@@ -12,7 +12,7 @@ import { OptionButton } from "../../components/OptionButton";
 import { TextField } from "../../components/TextField";
 import { useDraft, usePatchDraft } from "./draft";
 import { SEX_LABEL, WHTR_LABEL } from "./labels";
-import { parseDecimal, RANGES, type FieldErrors } from "./validation";
+import { ADULT_AGE, draftAge, parseDecimal, RANGES, type FieldErrors } from "./validation";
 import { GroupError, StepHeader } from "./StepHeader";
 
 export function StepBody({ errors }: { errors: FieldErrors }) {
@@ -41,6 +41,7 @@ export function StepBody({ errors }: { errors: FieldErrors }) {
         <TextField label="Año" value={d.birthYear} onChangeText={(t) => patch({ birthYear: t })} inputMode="numeric" maxLength={4} placeholder="1982" />
       </View>
       <GroupError message={errors.birthdate} />
+      <MinorNotice age={draftAge(d)} />
 
       <View style={{ flexDirection: "row", gap: space[3] }}>
         <TextField big label="Estatura (cm)" value={d.heightCm} onChangeText={(t) => patch({ heightCm: t })} inputMode="decimal" error={errors.heightCm} />
@@ -65,6 +66,22 @@ export function StepBody({ errors }: { errors: FieldErrors }) {
       />
 
       <WaistIndexCard heightText={d.heightCm} waistText={d.waistCm} />
+    </View>
+  );
+}
+
+/**
+ * 16–17 años (D-23): en México los datos de un menor requieren el consentimiento
+ * de su padre, madre o tutor. El mecanismo y el texto los define el abogado.
+ */
+function MinorNotice({ age }: { age: number | null }) {
+  const { color, font, space, radius } = useTheme();
+  if (age === null || age >= ADULT_AGE || age < RANGES.ageYears[0]) return null;
+  return (
+    <View accessibilityRole="alert" style={{ borderWidth: 1, borderColor: color.warning, borderRadius: radius.card, padding: space[3] }}>
+      <Text style={{ color: color.warning, fontSize: font.size.sm }}>
+        Eres menor de edad: necesitamos la autorización de tu padre, madre o tutor. [TEXTO LEGAL PENDIENTE: consentimiento del tutor]
+      </Text>
     </View>
   );
 }

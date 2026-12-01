@@ -1,7 +1,7 @@
 // Pruebas de las validaciones del onboarding y del cuerpo que se envía al servidor.
 import { describe, expect, it } from "vitest";
 import { EMPTY_DRAFT, type OnboardingDraft } from "./draft";
-import { birthdateIso, parseDecimal, RANGES, validateStep } from "./validation";
+import { birthdateIso, draftAge, parseDecimal, RANGES, STEPS, validateStep } from "./validation";
 import { buildRequest } from "./build-request";
 
 const HOY = new Date("2026-12-01T12:00:00Z");
@@ -70,8 +70,17 @@ describe("validateStep", () => {
     expect(validateStep("datos_corporales", { ...valido, bodyFatPct: "70" }, HOY).bodyFatPct).toBeDefined();
     expect(RANGES.bodyFatPct[1]).toBeLessThan(70);
   });
+  it("los consentimientos son el PRIMER paso (D-22)", () => {
+    expect(STEPS[0]).toBe("consentimientos");
+  });
+  it("edad permitida 16–100 (D-23): 15 años no, 16 sí", () => {
+    // HOY = 2026-12-01 → nacido 2010-12-01 tiene 16; 2010-12-02 aún tiene 15
+    expect(validateStep("datos_corporales", { ...valido, birthDay: "2", birthMonth: "12", birthYear: "2010" }, HOY).birthdate).toMatch(/entre 16 y 100/);
+    expect(validateStep("datos_corporales", { ...valido, birthDay: "1", birthMonth: "12", birthYear: "2010" }, HOY).birthdate).toBeUndefined();
+    expect(draftAge({ birthDay: "1", birthMonth: "12", birthYear: "2010" }, HOY)).toBe(16);
+  });
   it("edad fuera de rango o fecha inválida", () => {
-    expect(validateStep("datos_corporales", { ...valido, birthYear: "2010" }, HOY).birthdate).toMatch(/entre 18 y 100/);
+    expect(validateStep("datos_corporales", { ...valido, birthYear: "1900" }, HOY).birthdate).toMatch(/entre 16 y 100/);
     expect(validateStep("datos_corporales", { ...valido, birthDay: "31", birthMonth: "4" }, HOY).birthdate).toMatch(/válida/);
   });
 
@@ -90,7 +99,7 @@ describe("validateStep", () => {
 });
 
 describe("buildRequest (contrato con onboarding-complete)", () => {
-  it("arma el cuerpo con tipos correctos y sin campos locales", () => {
+  it("arma el cuerpo con tipos correctos", () => {
     const body = buildRequest(valido, HOY)!;
     expect(body.profile).toEqual({
       display_name: "Isra", sex: "male", birthdate: "1982-06-15", height_cm: 178, goal: "perder_grasa", level: "intermedio",
@@ -99,8 +108,15 @@ describe("buildRequest (contrato con onboarding-complete)", () => {
     expect(Object.keys(body.parq)).toHaveLength(7);
     expect(body.consents.version).toBeTruthy();
     expect(body.conditions).toEqual([]);
-    // Nada de alimentación ni estilo de vida viaja al servidor
-    expect(JSON.stringify(body)).not.toMatch(/sleep|stress|budget|whoCooks|familyHistory/);
+    // Las llaves internas del borrador (camelCase) nunca viajan: solo columnas de la base
+    expect(JSON.stringify(body)).not.toMatch(/whoCooks|familyHistory|sleepHours|stress1to10|dailySteps/);
+  });
+  it("bloques 4–7 → lifestyle_profiles: vacío = null, números convertidos", () => {
+    const body = buildRequest({ ...valido, sleepHours: "6,5", stress1to10: "7", dailySteps: "8000", sports: " squash ", devices: ["Báscula inteligente"] }, HOY)!;
+    expect(body.lifestyle).toEqual({
+      family_history: null, sports: "squash", usual_daily_steps: 8000, work_type: null, meal_times: null, who_cooks: null,
+      food_restrictions: null, food_budget_note: null, sleep_hours: 6.5, stress_1_10: 7, devices: ["Báscula inteligente"],
+    });
   });
   it("con GLP-1 crea una fila de condiciones", () => {
     const body = buildRequest({ ...valido, usesGlp1: true, medication: " semaglutida " }, HOY)!;

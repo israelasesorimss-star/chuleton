@@ -242,6 +242,8 @@ Una tarea está terminada solo si:
 | Tipado de Edge Functions | `cd supabase/functions && deno check */index.ts` |
 | Base local | `supabase start` → `supabase db reset` |
 | Tipos de la base | `supabase gen types typescript --local > apps/mobile/src/lib/database.types.ts` |
+| Tipos de la base sin Docker | `bash scripts/gen-types.sh` |
+| Regenerar `docs/SCHEMA.md` (tras cada migración) | `bash scripts/gen-schema-doc.sh` |
 | App | `cd apps/mobile && npx expo start` |
 
 ---

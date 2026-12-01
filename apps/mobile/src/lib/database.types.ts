@@ -205,6 +205,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"lifestyle_profiles": {
+                  Row: {
+                    "created_at": string,"devices": (string)[],"family_history": string | null,"food_budget_note": string | null,"food_restrictions": string | null,"meal_times": string | null,"sleep_hours": number | null,"sports": string | null,"stress_1_10": number | null,"updated_at": string,"user_id": string,"usual_daily_steps": number | null,"who_cooks": string | null,"work_type": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"devices"?: (string)[],"family_history"?: string | null,"food_budget_note"?: string | null,"food_restrictions"?: string | null,"meal_times"?: string | null,"sleep_hours"?: number | null,"sports"?: string | null,"stress_1_10"?: number | null,"updated_at"?: string,"user_id": string,"usual_daily_steps"?: number | null,"who_cooks"?: string | null,"work_type"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"devices"?: (string)[],"family_history"?: string | null,"food_budget_note"?: string | null,"food_restrictions"?: string | null,"meal_times"?: string | null,"sleep_hours"?: number | null,"sports"?: string | null,"stress_1_10"?: number | null,"updated_at"?: string,"user_id"?: string,"usual_daily_steps"?: number | null,"who_cooks"?: string | null,"work_type"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"meal_plan_slots": {
                   Row: {
                     "at_time": string | null,"id": string,"meal": Database["public"]['Enums']["meal_t"],"plan_id": string,"recipe_ids": (string)[],"scale_by_user": Json | null

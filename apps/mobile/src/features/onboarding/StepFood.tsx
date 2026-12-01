@@ -1,6 +1,5 @@
 // ============================================================
-// Paso · Alimentación — SIN COLUMNAS en la base todavía: todo queda
-// en el borrador local (reportado al dueño). Texto libre a propósito:
+// Paso · Alimentación → lifestyle_profiles (migración 0003). Texto libre a propósito:
 // las opciones cerradas las define la especificación [VALIDAR NUTRIÓLOGO].
 // ============================================================
 import { View } from "react-native";

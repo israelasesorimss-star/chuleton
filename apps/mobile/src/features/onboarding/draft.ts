@@ -32,19 +32,19 @@ export interface OnboardingDraft {
   condition: string;
   medication: string;
   usesGlp1: boolean | null;
-  familyHistory: string; // SIN COLUMNA: solo local
+  familyHistory: string; // → lifestyle_profiles.family_history
   // 5. Actividad
   activity: ActivityLevel | null;
   level: Enums<"level_t"> | null;
-  sports: string; // SIN COLUMNA
-  dailySteps: string; // SIN COLUMNA
-  workType: string; // SIN COLUMNA
-  // 6. Alimentación — SIN COLUMNAS: solo local
+  sports: string; // → lifestyle_profiles
+  dailySteps: string; // → lifestyle_profiles.usual_daily_steps
+  workType: string; // → lifestyle_profiles
+  // 6. Alimentación → lifestyle_profiles (migración 0003)
   mealTimes: string;
   whoCooks: string;
   restrictions: string;
   budget: string;
-  // 7. Estilo de vida — SIN COLUMNAS: solo local
+  // 7. Estilo de vida → lifestyle_profiles (migración 0003)
   sleepHours: string;
   stress1to10: string;
   devices: string[];

@@ -8,11 +8,11 @@
 import { ageFromBirthdate, PARQ_GENERAL } from "@chuleton/core";
 import type { OnboardingDraft } from "./draft";
 
-// Orden de los pasos. Los consentimientos van ANTES de pedir cualquier dato de salud
-// (peso y cintura ya lo son: la base exige consentimiento para guardarlos).
+// Orden de los pasos. Los consentimientos van PRIMERO (D-22, decisión del dueño):
+// antes de pedir cualquier dato, y en particular los de salud (peso y cintura ya lo son).
 export const STEPS = [
-  "objetivo",
   "consentimientos",
+  "objetivo",
   "datos_corporales",
   "parq",
   "historial_salud",
@@ -29,8 +29,9 @@ export const RANGES = {
   waistCm: [40, 250], // body_measurements.waist_cm
   // body_measurements.body_fat_pct permite 2–70, pero bmrKatch (core) exige < 70: tope 69.9
   bodyFatPct: [2, 69.9],
-  // Edad: app para adultos (35–55 objetivo). [VALIDAR CON EL DUEÑO] rango de edad permitido
-  ageYears: [18, 100],
+  // Edad permitida (D-23, decisión del dueño). 16–17 años requieren consentimiento de
+  // padre, madre o tutor: [TEXTO LEGAL PENDIENTE] y fórmulas para adolescentes [VALIDAR NUTRIÓLOGO]
+  ageYears: [16, 100],
   sleepHours: [0, 24],
   stress1to10: [1, 10],
   dailySteps: [0, 100000],
@@ -124,6 +125,15 @@ export function validateStep(step: StepId, d: OnboardingDraft, today: Date = new
   // Quitar las llaves sin error para que "vacío" signifique "válido"
   for (const k of Object.keys(e) as (keyof FieldErrors)[]) if (!e[k]) delete e[k];
   return e;
+}
+
+/** Mayoría de edad en México: debajo de esto se muestra el aviso de consentimiento del tutor. */
+export const ADULT_AGE = 18;
+
+/** Edad a partir del borrador, o null si la fecha aún no es válida. */
+export function draftAge(d: Pick<OnboardingDraft, "birthDay" | "birthMonth" | "birthYear">, today: Date = new Date()): number | null {
+  const iso = birthdateIso(d);
+  return iso ? ageFromBirthdate(iso, today) : null;
 }
 
 export const isStepValid = (step: StepId, d: OnboardingDraft, today?: Date) =>

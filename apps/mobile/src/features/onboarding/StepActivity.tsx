@@ -1,7 +1,7 @@
 // ============================================================
 // Paso · Actividad y deportes
 // Nivel de actividad → se envía a la función (factor de TDEE en core).
-// Experiencia → profiles.level. Deportes, pasos y trabajo: SIN COLUMNA (solo local).
+// Experiencia → profiles.level. Deportes, pasos y trabajo → lifestyle_profiles.
 // ============================================================
 import { Text, View } from "react-native";
 import { ACTIVITY_FACTORS, type ActivityLevel } from "@chuleton/core";

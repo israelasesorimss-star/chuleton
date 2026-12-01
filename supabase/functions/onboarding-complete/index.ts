@@ -3,7 +3,7 @@
 // ------------------------------------------------------------
 // Recibe las respuestas del onboarding, valida el PAR-Q+,
 // guarda consentimientos, salud y medida inicial, crea las metas
-// iniciales y, AL FINAL, el perfil.
+// iniciales, el estilo de vida y, AL FINAL, el perfil.
 // Se llama con el token del usuario (no con service role), así
 // las reglas RLS aplican igual que en la app.
 //
@@ -36,7 +36,15 @@ interface OnboardingBody {
   parq: ParqAnswers;
   activity: ActivityLevel;
   conditions?: { condition?: string; medication?: string; uses_glp1?: boolean }[];
+  /** Bloques 4–7 sin columna propia → lifestyle_profiles (migración 0003). */
+  lifestyle?: Partial<Record<(typeof LIFESTYLE_COLUMNS)[number], unknown>>;
 }
+
+// Solo estas columnas se copian del cuerpo (lista blanca: nunca user_id ni otras llaves)
+const LIFESTYLE_COLUMNS = [
+  "family_history", "sports", "usual_daily_steps", "work_type", "meal_times", "who_cooks",
+  "food_restrictions", "food_budget_note", "sleep_hours", "stress_1_10", "devices",
+] as const;
 
 const GOALS: Goal[] = ["perder_grasa", "recomposicion", "ganar_musculo", "mantener"];
 const LEVELS = ["principiante", "intermedio", "avanzado"];
@@ -105,7 +113,15 @@ Deno.serve(async (req) => {
   });
   if (target.error) return dbFail("metas", target.error);
 
-  // 6) Perfil AL FINAL: marca el onboarding como terminado
+  // 6) Estilo de vida (una fila por usuario; reintentar el onboarding la actualiza)
+  if (body.lifestyle) {
+    const row: Record<string, unknown> = { user_id: user.id };
+    for (const col of LIFESTYLE_COLUMNS) if (col in body.lifestyle) row[col] = body.lifestyle[col];
+    const lifestyle = await supabase.from("lifestyle_profiles").upsert(row);
+    if (lifestyle.error) return dbFail("estilo de vida", lifestyle.error);
+  }
+
+  // 7) Perfil AL FINAL: marca el onboarding como terminado
   const p = body.profile;
   const profile = await supabase.from("profiles").upsert({
     id: user.id, display_name: p.display_name, sex: p.sex, birthdate: p.birthdate, height_cm: p.height_cm, goal: p.goal, level: p.level,

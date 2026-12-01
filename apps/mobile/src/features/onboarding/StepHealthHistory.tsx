@@ -1,7 +1,6 @@
 // ============================================================
 // Paso · Historial de salud → health_conditions (condition, medication, uses_glp1).
-// Antecedentes familiares NO tiene columna: se queda solo en el borrador local
-// (reportado al dueño; requiere migración aprobada).
+// Antecedentes familiares → lifestyle_profiles.family_history (migración 0003).
 // La app no recomienda ni ajusta medicamentos (D-15): solo pregunta.
 // ============================================================
 import { View } from "react-native";

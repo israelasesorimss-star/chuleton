@@ -4,12 +4,12 @@
 // CONTRATO: debe coincidir con `OnboardingBody` en
 // supabase/functions/onboarding-complete/index.ts. Si cambias uno,
 // cambia el otro (lo cubre build-request.test.ts).
-// Solo viajan campos que tienen columna en la base; los locales
-// (alimentación, estilo de vida, etc.) NO se envían.
+// Las respuestas de los bloques 4–7 sin columna propia viajan en
+// `lifestyle` → tabla lifestyle_profiles (migración 0003).
 // ============================================================
 import type { ActivityLevel, Goal, ParqAnswers } from "@chuleton/core";
 import { PARQ_GENERAL } from "@chuleton/core";
-import type { Enums } from "../../lib/database.types";
+import type { Enums, TablesInsert } from "../../lib/database.types";
 import type { OnboardingDraft } from "./draft";
 import { CONSENT_VERSION } from "./labels";
 import { birthdateIso, parseDecimal, STEPS, isStepValid } from "./validation";
@@ -28,7 +28,12 @@ export interface OnboardingRequest {
   parq: ParqAnswers;
   activity: ActivityLevel;
   conditions?: { condition?: string; medication?: string; uses_glp1?: boolean }[];
+  /** Columnas de lifestyle_profiles (tipo GENERADO); user_id lo pone el servidor. */
+  lifestyle: Omit<TablesInsert<"lifestyle_profiles">, "user_id" | "created_at" | "updated_at">;
 }
+
+/** Texto opcional: vacío → null (así la base guarda "sin respuesta" y no un texto vacío). */
+const textOrNull = (t: string) => t.trim() || null;
 
 /**
  * Devuelve el cuerpo listo para enviar, o null si algún paso no es válido
@@ -70,5 +75,18 @@ export function buildRequest(d: OnboardingDraft, today?: Date): OnboardingReques
     conditions: hasHealthInfo
       ? [{ condition: condition || undefined, medication: medication || undefined, uses_glp1: d.usesGlp1 === true }]
       : [],
+    lifestyle: {
+      family_history: textOrNull(d.familyHistory),
+      sports: textOrNull(d.sports),
+      usual_daily_steps: parseDecimal(d.dailySteps),
+      work_type: textOrNull(d.workType),
+      meal_times: textOrNull(d.mealTimes),
+      who_cooks: textOrNull(d.whoCooks),
+      food_restrictions: textOrNull(d.restrictions),
+      food_budget_note: textOrNull(d.budget),
+      sleep_hours: parseDecimal(d.sleepHours),
+      stress_1_10: parseDecimal(d.stress1to10),
+      devices: d.devices,
+    },
   };
 }
