@@ -9,6 +9,7 @@
 // ============================================================
 import { ScrollView, View, Text, Pressable } from "react-native";
 import { useQuery } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { supabase } from "../../src/lib/supabase";
 import { useTheme } from "../../src/theme";
 
@@ -59,7 +60,17 @@ export default function Hoy() {
   const t = data.target;
   return (
     <ScrollView style={{ backgroundColor: color.bg }} contentContainerStyle={{ padding: space[6], paddingTop: space[12] }}>
-      <Text style={{ color: color.text, fontSize: font.size.xxl, fontWeight: "700", marginBottom: space[6] }}>Hoy</Text>
+      {/* Encabezado: título + acceso a Perfil (no es pestaña; ver app/perfil.tsx) */}
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: space[6] }}>
+        <Text style={{ color: color.text, fontSize: font.size.xxl, fontWeight: "700" }}>Hoy</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push("/perfil")}
+          style={{ minHeight: touch.minTarget, minWidth: touch.minTarget, alignItems: "flex-end", justifyContent: "center" }}
+        >
+          <Text style={{ color: color.accent, fontSize: font.size.md }}>Perfil</Text>
+        </Pressable>
+      </View>
 
       <View style={{ backgroundColor: color.surface, borderRadius: radius.card, padding: space[4], marginBottom: space[6] }}>
         <GoalRow label="Proteína" value={data.protein} goal={t.protein_g} unit="g" />
