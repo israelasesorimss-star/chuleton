@@ -6,7 +6,7 @@ import {
   trendWeight, adaptiveTdee, weeklyAdjustment,
   waistToHeight, healthyWaistMaxCm, parqEvaluate, preMatchCheck, PARQ_GENERAL,
   e1rm, proteinGap, shouldSuggestProduct,
-  scaleMacros, dayNutrition, progressFraction,
+  scaleMacros, dayNutrition, progressFraction, suggestLoad, heavyLegsWarning,
 } from "../src/index.ts";
 
 const noParq = Object.fromEntries(PARQ_GENERAL.map((k) => [k, false])) as Record<(typeof PARQ_GENERAL)[number], boolean>;
@@ -209,5 +209,27 @@ describe("nutrición del día (Hoy)", () => {
     expect(progressFraction(500, 0)).toBe(0);
     expect(progressFraction(0, 8000)).toBe(0);
     expect(progressFraction(5420, 8000)).toBeCloseTo(0.6775);
+  });
+});
+
+describe("sesión en vivo y squash (Etapa 4)", () => {
+  it("carga sugerida = mayor peso logrado (reps ≥ mínimo) en la última sesión", () => {
+    // Prototipo: 26 × 10, 28 × 9, 28 × 9, 28 × 8 con rango 8–10 → 28 kg
+    expect(suggestLoad([{ weightKg: 26, reps: 10 }, { weightKg: 28, reps: 9 }, { weightKg: 28, reps: 8 }], 8)).toBe(28);
+    // 30 kg solo dio 6 reps (no logrado) → se queda en 28
+    expect(suggestLoad([{ weightKg: 28, reps: 8 }, { weightKg: 30, reps: 6 }], 8)).toBe(28);
+  });
+  it("sin historial o con peso corporal → sin sugerencia", () => {
+    expect(suggestLoad([], 8)).toBeNull();
+    expect(suggestLoad([{ weightKg: null, reps: 12 }], 8)).toBeNull();
+    expect(suggestLoad([{ weightKg: 20, reps: 5 }], 8)).toBeNull();
+  });
+  it("pierna pesada el día después de squash: aviso (no reprograma)", () => {
+    expect(heavyLegsWarning(true, ["empuje", "sentadilla"])).toMatch(/Ayer jugaste squash/);
+    expect(heavyLegsWarning(true, ["empuje", "jalon"])).toBeNull();
+    expect(heavyLegsWarning(false, ["sentadilla", "bisagra"])).toBeNull();
+  });
+  it("el 1RM que se guarda es el de core (Epley)", () => {
+    expect(e1rm(28, 9)).toBe(36.4);
   });
 });

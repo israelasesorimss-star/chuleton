@@ -31,6 +31,7 @@ chuleton/
     ├── migrations/              0001_init (32 tablas, RLS, consentimiento) · 0002 fix RLS · 0003 estilo de vida · 0004 búsqueda sin acentos
     ├── seed.sql                 Ejercicios, alimentos, receta y productos de ejemplo
     ├── seed-dev-plan.sql        Plan semanal de prueba para un usuario local (solo desarrollo)
+    ├── seed-dev-program.sql     Programa de entrenamiento de prueba (solo desarrollo)
     ├── functions/               onboarding-complete · checkin-weekly · coach-ai · store-recommendations
     └── tests/                   Pruebas de seguridad (RLS) en Postgres local
 ```
@@ -39,11 +40,11 @@ chuleton/
 
 | Pieza | Estado |
 | --- | --- |
-| Motor de cálculo | 37 pruebas pasan; tipado estricto sin errores |
-| Base de datos | Migraciones 0001–0004 + seed corren en Postgres 16; 36 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda) pasan |
+| Motor de cálculo | 41 pruebas pasan; tipado estricto sin errores |
+| Base de datos | Migraciones 0001–0004 + seed corren en Postgres 16; 42 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar) pasan |
 | Tokens de diseño | 18 combinaciones de color cumplen contraste ≥ 4.5:1 |
 | Edge Functions | 4 funciones; tipado verificado con `deno check`; falta probarlas con `supabase functions serve` |
-| App móvil | SDK 58; acceso, guard, Perfil, onboarding completo y Hoy (anillo de kcal, barras, comida en curso, registro del plan y por búsqueda); tipado + 42 pruebas de lógica + 13 de pantallas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
+| App móvil | SDK 58; acceso, onboarding, Hoy y Entrenar (semana, sesión en vivo sin conexión, squash con chequeo de síntomas); tipado + 59 pruebas de lógica + 23 de pantallas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
 
 ## Cómo arrancar (para el desarrollador)
 
@@ -57,6 +58,7 @@ chuleton/
    Para ver la pantalla Hoy con datos: regístrate en la app local, termina el onboarding y corre
    `psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v email='tu@correo.com' -f supabase/seed-dev-plan.sql`
    (crea tu plan de la semana con las recetas de ejemplo; solo desarrollo).
+   Para Entrenar: igual con `-f supabase/seed-dev-program.sql` (programa de ejemplo de 2 sesiones).
 5. Copiar la sección "App móvil" de `.env.example` a `apps/mobile/.env` y llenar URL, llave anon e IDs de Google.
 6. `cd apps/mobile && npx expo install --fix && npx expo run:ios` (o `run:android`). El login nativo de Apple/Google
    necesita un *dev build*; no funciona en Expo Go.
