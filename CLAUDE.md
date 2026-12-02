@@ -87,7 +87,7 @@ Convenciones:
 | IA | API de Claude, SOLO desde la Edge Function `coach-ai` | Modelo en secreto `CLAUDE_MODEL` |
 | Salud | HealthKit (iOS) y Health Connect (Android) | Samsung Health/Galaxy Watch llegan vía Health Connect |
 | Errores / analítica | Sentry, PostHog | Nunca enviar datos de salud a analítica |
-| Pruebas | Vitest (core), SQL (RLS), `deno check` (funciones) | |
+| Pruebas | Vitest (core y lógica de la app), Jest + Testing Library (pantallas `*.ui.test.tsx`), SQL (RLS), `deno check` (funciones) | |
 
 **Dependencias permitidas hoy:** las que están en los `package.json` del repo. Para agregar una nueva,
 la IA debe: (a) explicar por qué lo existente no alcanza, (b) proponer el paquete exacto, (c) esperar
@@ -237,6 +237,7 @@ Una tarea está terminada solo si:
 | --- | --- |
 | Verificación total | `bash scripts/verify.sh` |
 | Pruebas del motor | `npm test` |
+| Pruebas de pantallas (app) | `cd apps/mobile && npx jest` |
 | Contraste de colores | `npm run check:contrast` |
 | Pruebas de RLS (Postgres local) | `npm run db:test` |
 | Tipado de Edge Functions | `cd supabase/functions && deno check */index.ts` |
