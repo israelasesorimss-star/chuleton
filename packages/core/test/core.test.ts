@@ -6,6 +6,7 @@ import {
   trendWeight, adaptiveTdee, weeklyAdjustment,
   waistToHeight, healthyWaistMaxCm, parqEvaluate, preMatchCheck, PARQ_GENERAL,
   e1rm, proteinGap, shouldSuggestProduct,
+  scaleMacros, dayNutrition, progressFraction,
 } from "../src/index.ts";
 
 const noParq = Object.fromEntries(PARQ_GENERAL.map((k) => [k, false])) as Record<(typeof PARQ_GENERAL)[number], boolean>;
@@ -170,5 +171,43 @@ describe("fuerza y tienda", () => {
     expect(shouldSuggestProduct(165, [130, 135, 138], false)).toBe("comida");
     expect(shouldSuggestProduct(165, [130, 135, 138], true)).toBe("producto");
     expect(shouldSuggestProduct(165, [130, 160, 138], true)).toBe("nada");
+  });
+});
+
+describe("nutrición del día (Hoy)", () => {
+  // Valores del seed: Pechuga de pollo sin piel, 100 g crudo
+  const pechuga = { kcal: 110, proteinG: 23, carbsG: 0, fatG: 1.5 };
+
+  it("porciones × valores por porción, redondeado a entero", () => {
+    expect(scaleMacros(pechuga, 1)).toEqual({ kcal: 110, proteinG: 23, carbsG: 0, fatG: 2 });
+    expect(scaleMacros(pechuga, 2.2)).toEqual({ kcal: 242, proteinG: 51, carbsG: 0, fatG: 3 });
+  });
+  it("receta sin macros → null (DATO PENDIENTE), nunca inventa", () => {
+    expect(scaleMacros({ kcal: null, proteinG: null, carbsG: null, fatG: null }, 1)).toBeNull();
+    expect(scaleMacros({ ...pechuga, fatG: null }, 1)).toBeNull();
+  });
+  it("porciones inválidas lanzan error", () => {
+    expect(() => scaleMacros(pechuga, 0)).toThrow();
+    expect(() => scaleMacros(pechuga, Number.NaN)).toThrow();
+  });
+  it("totales del día: suma lo que tiene cifras y cuenta lo pendiente", () => {
+    const d = dayNutrition({ kcal: 2300, proteinG: 170 }, [
+      { kcal: 640, proteinG: 58 },
+      { kcal: null, proteinG: null }, // receta sin macros
+      { kcal: 540, proteinG: 38 },
+    ]);
+    expect(d.kcal).toEqual({ consumed: 1180, target: 2300, remaining: 1120, fraction: 1180 / 2300 });
+    expect(d.protein.consumed).toBe(96);
+    expect(d.pendingLogs).toBe(1);
+  });
+  it("pasarse de la meta: restante negativo, avance tope 1", () => {
+    const d = dayNutrition({ kcal: 2000, proteinG: 150 }, [{ kcal: 2200, proteinG: 160 }]);
+    expect(d.kcal.remaining).toBe(-200);
+    expect(d.kcal.fraction).toBe(1);
+  });
+  it("avance con meta 0 o sin consumo = 0", () => {
+    expect(progressFraction(500, 0)).toBe(0);
+    expect(progressFraction(0, 8000)).toBe(0);
+    expect(progressFraction(5420, 8000)).toBeCloseTo(0.6775);
   });
 });

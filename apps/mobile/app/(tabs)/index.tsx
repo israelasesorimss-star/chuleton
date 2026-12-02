@@ -1,97 +1,165 @@
 // ============================================================
-// Pantalla "Hoy" — la más usada. Replica el formato del plan 2.0:
-// metas del día arriba (proteína, pasos, agua) y la comida actual
-// con sus opciones intercambiables.
+// Pantalla "Hoy" — la más usada (prototipo "Hoy", Etapa 3).
 // Estructura:
-//  1) useToday(): trae metas vigentes + lo registrado hoy
-//  2) <GoalRing>: anillo simple de progreso por meta
-//  3) Tarjeta de la comida en curso con opciones
+//  1) Encabezado: fecha (zona del usuario) + acceso a Perfil
+//  2) Anillo de kcal restantes + barras de proteína, pasos y agua
+//  3) Comida en curso (según la hora) con sus recetas deslizables
+//     y "Lo comí" (registro del plan en un toque)
+//  4) Botón para buscar y registrar otra comida
+//  5) Regla de la semana (meal_plans.rules)
+// Estados: cargando · sin conexión · error · sin metas · sin plan.
+// Todas las cifras vienen de packages/core vía useToday().
 // ============================================================
-import { ScrollView, View, Text, Pressable } from "react-native";
-import { useQuery } from "@tanstack/react-query";
+import { Pressable, RefreshControl, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { router } from "expo-router";
-import { supabase } from "../../src/lib/supabase";
 import { useTheme } from "../../src/theme";
+import { isNetworkError } from "../../src/lib/network";
+import { ScreenState } from "../../src/components/ScreenState";
+import { PrimaryButton } from "../../src/components/PrimaryButton";
+import { ProgressRing } from "../../src/components/ProgressRing";
+import { useToday, type TodayData } from "../../src/features/hoy/use-today";
+import { useLogFood } from "../../src/features/hoy/use-log-food";
+import { GoalBar } from "../../src/features/hoy/GoalBar";
+import { RecipeCard } from "../../src/features/hoy/RecipeCard";
+import { MEAL_LABEL, shortTime } from "../../src/features/hoy/plan-helpers";
 
-function useToday() {
-  const today = new Date().toISOString().slice(0, 10);
-  return useQuery({
-    queryKey: ["today", today],
-    queryFn: async () => {
-      // Meta vigente (la más reciente) y registros de hoy
-      const [{ data: target }, { data: logs }, { data: metrics }] = await Promise.all([
-        supabase.from("targets").select("*").order("effective_from", { ascending: false }).limit(1).single(),
-        supabase.from("food_logs").select("protein_g, kcal").eq("logged_on", today),
-        supabase.from("daily_metrics").select("steps, water_ml").eq("day", today).maybeSingle(),
-      ]);
-      const protein = (logs ?? []).reduce((s, l) => s + (l.protein_g ?? 0), 0);
-      return { target, protein, steps: metrics?.steps ?? 0, water: metrics?.water_ml ?? 0 };
-    },
-  });
+export default function Hoy() {
+  const { color, space } = useTheme();
+  const today = useToday();
+
+  // Estados obligatorios (CLAUDE.md §5.5)
+  if (today.isPending) return <ScreenState kind="loading" message="Cargando tu día…" />;
+  if (today.isError) {
+    const offline = isNetworkError(today.error);
+    return <ScreenState kind={offline ? "offline" : "error"} message={offline ? undefined : "No pudimos cargar tu día. Intenta de nuevo."} onRetry={() => today.refetch()} />;
+  }
+  if (!today.data.target || !today.data.nutrition) {
+    return <ScreenState kind="empty" message="Aún no tienes metas. Termina tu onboarding para calcular tu plan." />;
+  }
+
+  return (
+    <ScrollView
+      style={{ backgroundColor: color.bg }}
+      contentContainerStyle={{ padding: space[6], paddingTop: space[12], gap: space[6] }}
+      refreshControl={<RefreshControl refreshing={today.isRefetching} onRefresh={() => { void today.refetch(); }} tintColor={color.accent} />}
+    >
+      <Header data={today.data} />
+      <DaySummary data={today.data} />
+      <CurrentMeal data={today.data} />
+      <PrimaryButton label="Registrar otra comida" variant="secondary" onPress={() => router.push("/registrar-comida")} />
+      {today.data.rule && <WeekRule text={today.data.rule} />}
+    </ScrollView>
+  );
 }
 
-function GoalRow({ label, value, goal, unit }: { label: string; value: number; goal: number; unit: string }) {
-  const { color, font, space, radius } = useTheme();
-  const pct = Math.min(1, goal ? value / goal : 0);
+/** 1) Fecha en español (zona del usuario) + Perfil. */
+function Header({ data }: { data: TodayData }) {
+  const { color, font, touch } = useTheme();
+  const date = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: data.timeZone })
+    .format(new Date(`${data.today}T12:00:00Z`));
   return (
-    <View style={{ marginBottom: space[4] }}>
-      <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-        <Text style={{ color: color.text, fontSize: font.size.md }}>{label}</Text>
-        <Text style={{ color: color.textMuted, fontSize: font.size.md }}>
-          {value.toLocaleString("es-MX")} / {goal.toLocaleString("es-MX")} {unit}
-        </Text>
+    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" }}>
+      <View>
+        <Text style={{ color: color.textMuted, fontSize: font.size.sm }}>{date.charAt(0).toUpperCase() + date.slice(1)}</Text>
+        <Text accessibilityRole="header" style={{ color: color.text, fontSize: font.size.xxl, fontWeight: "700" }}>Hoy</Text>
       </View>
-      {/* Barra de progreso: verde al cumplir, brasa mientras avanza */}
-      <View style={{ height: 10, backgroundColor: color.border, borderRadius: radius.pill, marginTop: space[2] }}>
-        <View style={{ width: `${pct * 100}%`, height: 10, borderRadius: radius.pill,
-          backgroundColor: pct >= 1 ? color.success : color.accent }} />
-      </View>
+      <Pressable accessibilityRole="button" onPress={() => router.push("/perfil")}
+        style={{ minHeight: touch.minTarget, minWidth: touch.minTarget, alignItems: "flex-end", justifyContent: "center" }}>
+        <Text style={{ color: color.accent, fontSize: font.size.md }}>Perfil</Text>
+      </Pressable>
     </View>
   );
 }
 
-export default function Hoy() {
-  const { color, font, space, radius, touch } = useTheme();
-  const { data, isLoading, error } = useToday();
+/** 2) Anillo de kcal + barras. */
+function DaySummary({ data }: { data: TodayData }) {
+  const { color, font, space, radius } = useTheme();
+  const n = data.nutrition!;
+  const t = data.target!;
+  const over = n.kcal.remaining < 0; // te pasaste: se dice tal cual, sin regañar
+  const fmt = (v: number) => v.toLocaleString("es-MX");
+  const liters = (ml: number) => (ml / 1000).toLocaleString("es-MX", { maximumFractionDigits: 1 });
 
-  if (isLoading) return <Text style={{ color: color.textMuted, padding: space[6] }}>Cargando tu día…</Text>;
-  if (error || !data?.target) return <Text style={{ color: color.danger, padding: space[6] }}>No pudimos cargar tu plan. Revisa tu conexión.</Text>;
-
-  const t = data.target;
   return (
-    <ScrollView style={{ backgroundColor: color.bg }} contentContainerStyle={{ padding: space[6], paddingTop: space[12] }}>
-      {/* Encabezado: título + acceso a Perfil (no es pestaña; ver app/perfil.tsx) */}
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: space[6] }}>
-        <Text style={{ color: color.text, fontSize: font.size.xxl, fontWeight: "700" }}>Hoy</Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push("/perfil")}
-          style={{ minHeight: touch.minTarget, minWidth: touch.minTarget, alignItems: "flex-end", justifyContent: "center" }}
-        >
-          <Text style={{ color: color.accent, fontSize: font.size.md }}>Perfil</Text>
-        </Pressable>
+    <View style={{ backgroundColor: color.surface, borderRadius: radius.card, padding: space[4], gap: space[4] }}>
+      <View style={{ flexDirection: "row", gap: space[4], alignItems: "center" }}>
+        <ProgressRing fraction={n.kcal.fraction} size={128} stroke={12}
+          color={over ? color.warning : undefined}
+          accessibilityLabel={`${fmt(n.kcal.consumed)} de ${fmt(n.kcal.target)} kilocalorías`}>
+          <Text style={{ color: color.text, fontSize: font.size.xl, fontWeight: "700" }}>{fmt(Math.abs(n.kcal.remaining))}</Text>
+          <Text style={{ color: color.textMuted, fontSize: font.size.xs }}>{over ? "kcal de más" : "kcal restantes"}</Text>
+        </ProgressRing>
+        <View style={{ flex: 1, gap: space[3] }}>
+          <GoalBar label="Proteína" value={n.protein.consumed} goal={n.protein.target} display={`${fmt(n.protein.consumed)} / ${fmt(n.protein.target)} g`} />
+          <GoalBar label="Pasos" value={data.steps} goal={t.steps} display={`${fmt(data.steps)} / ${fmt(t.steps)}`} />
+          <GoalBar label="Agua" value={data.waterMl} goal={t.waterMl} display={`${liters(data.waterMl)} / ${liters(t.waterMl)} L`} />
+        </View>
       </View>
-
-      <View style={{ backgroundColor: color.surface, borderRadius: radius.card, padding: space[4], marginBottom: space[6] }}>
-        <GoalRow label="Proteína" value={data.protein} goal={t.protein_g} unit="g" />
-        <GoalRow label="Pasos" value={data.steps} goal={t.steps} unit="" />
-        <GoalRow label="Agua" value={data.water} goal={t.water_ml} unit="ml" />
-      </View>
-
-      {/* Comida en curso: en la versión completa sale de meal_plan_slots según la hora */}
-      <View style={{ backgroundColor: color.surface, borderRadius: radius.card, padding: space[4] }}>
-        <Text style={{ color: color.textMuted, fontSize: font.size.sm }}>COMIDA · 13:30</Text>
-        <Text style={{ color: color.text, fontSize: font.size.lg, fontWeight: "600", marginTop: space[2] }}>
-          Elige 1 de 7 opciones
+      {n.pendingLogs > 0 && (
+        <Text style={{ color: color.warning, fontSize: font.size.xs }}>
+          {n.pendingLogs === 1 ? "1 registro no suma" : `${n.pendingLogs} registros no suman`}: receta sin cifras [DATO PENDIENTE].
         </Text>
-        <Pressable
-          accessibilityRole="button"
-          style={{ marginTop: space[4], minHeight: touch.minTarget, borderRadius: radius.pill,
-            backgroundColor: color.accent, alignItems: "center", justifyContent: "center" }}
-        >
-          <Text style={{ color: color.onAccent, fontSize: font.size.md, fontWeight: "700" }}>Ver opciones</Text>
-        </Pressable>
+      )}
+    </View>
+  );
+}
+
+/** 3) Comida en curso con sus opciones. */
+function CurrentMeal({ data }: { data: TodayData }) {
+  const { color, font, space, radius } = useTheme();
+  const { width } = useWindowDimensions();
+  const log = useLogFood();
+  const slot = data.slot;
+
+  // Sin plan esta semana (o sin opciones): estado vacío útil, no una pantalla rota
+  if (!slot || slot.options.length === 0) {
+    return (
+      <View style={{ borderRadius: radius.card, borderWidth: 1, borderColor: color.border, padding: space[4], gap: space[2] }}>
+        <Text style={{ color: color.text, fontSize: font.size.lg, fontWeight: "700" }}>Tu menú</Text>
+        <Text style={{ color: color.textMuted, fontSize: font.size.md }}>
+          {data.hasPlan ? "Esta comida aún no tiene opciones en tu plan." : "Tu menú de esta semana aún no está listo."}
+        </Text>
       </View>
-    </ScrollView>
+    );
+  }
+
+  const cardWidth = Math.min(280, width - space[6] * 2 - space[8]); // se asoma la siguiente tarjeta
+  const title = `${MEAL_LABEL[slot.meal]}${slot.atTime ? ` · ${shortTime(slot.atTime)}` : ""}`;
+
+  return (
+    <View style={{ gap: space[3] }}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
+        <Text accessibilityRole="header" style={{ color: color.text, fontSize: font.size.lg, fontWeight: "700" }}>{title}</Text>
+        <Text style={{ color: color.textMuted, fontSize: font.size.sm }}>Elige 1 de {slot.options.length}</Text>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[3] }}
+        snapToInterval={cardWidth + space[3]} decelerationRate="fast">
+        {slot.options.map((o, i) => (
+          <RecipeCard key={o.id} option={o} suggested={i === 0} width={cardWidth}
+            busy={log.isPending && log.variables?.source && "recipeId" in log.variables.source && log.variables.source.recipeId === o.id}
+            onLog={() => log.mutate({
+              userId: data.userId, day: data.today, meal: slot.meal, source: { recipeId: o.id },
+              servings: o.servings, method: "plan", macros: o.macros,
+            })} />
+        ))}
+      </ScrollView>
+      {log.isError && (
+        <Text accessibilityLiveRegion="polite" style={{ color: color.danger, fontSize: font.size.sm }}>
+          {isNetworkError(log.error) ? "Sin conexión: no se guardó. Intenta de nuevo." : "No pudimos guardar tu comida. Intenta de nuevo."}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+/** 5) Regla de la semana. */
+function WeekRule({ text }: { text: string }) {
+  const { color, font, space, radius } = useTheme();
+  return (
+    <View style={{ borderRadius: radius.card, borderWidth: 1, borderStyle: "dashed", borderColor: color.border, padding: space[4] }}>
+      <Text style={{ color: color.text, fontSize: font.size.sm }}>
+        <Text style={{ fontWeight: "700", color: color.warning }}>Regla de la semana: </Text>{text}
+      </Text>
+    </View>
   );
 }
