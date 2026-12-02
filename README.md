@@ -28,7 +28,7 @@ chuleton/
 │   └── src/strength.ts          1RM estimado, brecha de proteína, regla de tienda
 ├── packages/design-tokens/      Colores, tipografía, espaciado + verificador de contraste
 └── supabase/
-    ├── migrations/              0001_init (32 tablas, RLS, consentimiento) · 0002 fix RLS · 0003 estilo de vida
+    ├── migrations/              0001_init (32 tablas, RLS, consentimiento) · 0002 fix RLS · 0003 estilo de vida · 0004 búsqueda sin acentos
     ├── seed.sql                 Ejercicios, alimentos, receta y productos de ejemplo
     ├── seed-dev-plan.sql        Plan semanal de prueba para un usuario local (solo desarrollo)
     ├── functions/               onboarding-complete · checkin-weekly · coach-ai · store-recommendations
@@ -40,10 +40,10 @@ chuleton/
 | Pieza | Estado |
 | --- | --- |
 | Motor de cálculo | 37 pruebas pasan; tipado estricto sin errores |
-| Base de datos | Migraciones 0001–0003 + seed corren en Postgres 16; 32 pruebas (RLS, onboarding, estilo de vida, Hoy) pasan |
+| Base de datos | Migraciones 0001–0004 + seed corren en Postgres 16; 36 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda) pasan |
 | Tokens de diseño | 18 combinaciones de color cumplen contraste ≥ 4.5:1 |
 | Edge Functions | 4 funciones; tipado verificado con `deno check`; falta probarlas con `supabase functions serve` |
-| App móvil | SDK 58; acceso, guard, Perfil, onboarding completo y Hoy (anillo de kcal, barras, comida en curso, registro del plan y por búsqueda); tipado + 43 pruebas de lógica + 13 de pantallas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
+| App móvil | SDK 58; acceso, guard, Perfil, onboarding completo y Hoy (anillo de kcal, barras, comida en curso, registro del plan y por búsqueda); tipado + 42 pruebas de lógica + 13 de pantallas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
 
 ## Cómo arrancar (para el desarrollador)
 

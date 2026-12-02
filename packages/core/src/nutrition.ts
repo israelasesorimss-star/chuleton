@@ -25,7 +25,7 @@ export interface MacrosPerServing {
 
 /**
  * Macros de un registro de comida. Redondea a enteros porque food_logs guarda int.
- * Supuesto: los valores de `recipes` son POR PORCIÓN [VALIDAR NUTRIÓLOGO];
+ * Los valores de `recipes` son POR PORCIÓN (decisión D-24);
  * los de `foods` son por su `portion_desc`.
  */
 export function scaleMacros(per: MacrosPerServing, servings: number): Macros | null {

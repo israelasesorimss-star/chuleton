@@ -109,11 +109,7 @@ describe("fetchToday", () => {
 });
 
 describe("búsqueda", () => {
-  it("escapa los comodines tecleados", async () => {
-    const { likePattern } = await import("./use-food-search");
-    expect(likePattern(" pollo ")).toBe("%pollo%");
-    expect(likePattern("50%_x")).toBe("%50\\%\\_x%");
-  });
+  // El escape de comodines y los acentos se prueban en SQL: supabase/tests/60_busqueda_test.sql
   it("porciones válidas: más de 0 y menos de 1,000", async () => {
     const { validServings } = await import("./plan-helpers");
     expect(validServings("1,5")).toBe(1.5);
