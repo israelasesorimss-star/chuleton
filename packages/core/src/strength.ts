@@ -31,3 +31,39 @@ export function shouldSuggestProduct(targetG: number, last3DaysG: number[], food
   if (!allShort) return "nada";
   return foodSuggestionShown ? "producto" : "comida";
 }
+
+// ------------------------------------------------------------
+// Etapa 4 · Sesión en vivo y squash
+// ------------------------------------------------------------
+
+export interface LoggedSet {
+  weightKg: number | null;
+  reps: number | null;
+}
+
+/**
+ * Carga sugerida = último peso LOGRADO (docs/PROMPTS.md, Etapa 4).
+ * "Logrado" = la serie llegó al mínimo de repeticiones del rango.
+ * Se toma el mayor peso logrado en la sesión más reciente de ese ejercicio.
+ * Sin historial o sin series logradas (ej. ejercicio con peso corporal) → null.
+ * [VALIDAR ENTRENADOR] regla de progresión.
+ */
+export function suggestLoad(lastSessionSets: LoggedSet[], repsMin: number): number | null {
+  const achieved = lastSessionSets
+    .filter((s) => s.weightKg !== null && s.weightKg > 0 && s.reps !== null && s.reps >= repsMin)
+    .map((s) => s.weightKg as number);
+  return achieved.length ? Math.max(...achieved) : null;
+}
+
+/** Patrones de ejercicio que cuentan como "pierna pesada" (exercises.pattern). [VALIDAR ENTRENADOR] */
+export const HEAVY_LEG_PATTERNS = ["sentadilla", "bisagra"] as const;
+
+/**
+ * Squash cuenta como alta intensidad (D-18): si hubo partido AYER y la sesión de hoy
+ * tiene pierna pesada, se muestra un aviso. Solo avisa: no reprograma (Etapa 4).
+ */
+export function heavyLegsWarning(squashYesterday: boolean, sessionPatterns: string[]): string | null {
+  if (!squashYesterday) return null;
+  const heavy = sessionPatterns.some((p) => (HEAVY_LEG_PATTERNS as readonly string[]).includes(p));
+  return heavy ? "Ayer jugaste squash: hoy baja la carga de pierna o cambia el orden de tus sesiones." : null;
+}
