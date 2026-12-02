@@ -9,15 +9,28 @@
 
 export type WhtrCategory = "bajo" | "saludable" | "riesgo_aumentado" | "riesgo_alto";
 
+/** Índice cintura/estatura desde el cual el riesgo se considera aumentado. */
+export const WHTR_HEALTHY_MAX = 0.5;
+
 export function waistToHeight(waistCm: number, heightCm: number): { ratio: number; category: WhtrCategory } {
   if (waistCm <= 0 || heightCm <= 0) throw new Error("Medidas inválidas");
   const ratio = Math.round((waistCm / heightCm) * 100) / 100;
   let category: WhtrCategory;
   if (ratio < 0.4) category = "bajo";
-  else if (ratio < 0.5) category = "saludable";
+  else if (ratio < WHTR_HEALTHY_MAX) category = "saludable";
   else if (ratio < 0.6) category = "riesgo_aumentado";
   else category = "riesgo_alto";
   return { ratio, category };
+}
+
+/**
+ * Cintura meta: por debajo de esta medida el índice queda en rango saludable
+ * (estatura × WHTR_HEALTHY_MAX). Se muestra en el onboarding y en Progreso.
+ * Ej.: 178 cm → 89 cm.
+ */
+export function healthyWaistMaxCm(heightCm: number): number {
+  if (heightCm <= 0) throw new Error("Estatura inválida");
+  return Math.round(heightCm * WHTR_HEALTHY_MAX * 10) / 10;
 }
 
 /** Las 7 preguntas generales del PAR-Q+ (claves internas). */

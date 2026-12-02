@@ -168,6 +168,25 @@
 | `owner_id` | uuid | no |  |
 | `created_at` | timestamp with time zone | no | now() |
 
+## `lifestyle_profiles`
+
+| Columna | Tipo | Nulo | Default |
+| --- | --- | --- | --- |
+| `user_id` | uuid | no |  |
+| `family_history` | text | sí |  |
+| `sports` | text | sí |  |
+| `usual_daily_steps` | integer | sí |  |
+| `work_type` | text | sí |  |
+| `meal_times` | text | sí |  |
+| `who_cooks` | text | sí |  |
+| `food_restrictions` | text | sí |  |
+| `food_budget_note` | text | sí |  |
+| `sleep_hours` | numeric | sí |  |
+| `stress_1_10` | integer | sí |  |
+| `devices` | _text | no | '{}'::text[] |
+| `created_at` | timestamp with time zone | no | now() |
+| `updated_at` | timestamp with time zone | no | now() |
+
 ## `meal_plan_slots`
 
 | Columna | Tipo | Nulo | Default |

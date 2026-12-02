@@ -1,10 +1,10 @@
 // Pruebas del motor de cálculo. Correr con: npm test (desde packages/core)
 import { describe, expect, it } from "vitest";
 import {
-  bmrMifflin, bmrKatch, tdeeEstimate, ageFromBirthdate,
-  initialTargets,
+  bmrMifflin, bmrKatch, tdeeEstimate, ageFromBirthdate, localDateIso,
+  initialTargets, MIN_KCAL, kcalFloor,
   trendWeight, adaptiveTdee, weeklyAdjustment,
-  waistToHeight, parqEvaluate, preMatchCheck, PARQ_GENERAL,
+  waistToHeight, healthyWaistMaxCm, parqEvaluate, preMatchCheck, PARQ_GENERAL,
   e1rm, proteinGap, shouldSuggestProduct,
 } from "../src/index.ts";
 
@@ -28,6 +28,13 @@ describe("energía", () => {
   it("TDEE multiplica por factor de actividad", () => {
     expect(tdeeEstimate(1834, "moderado")).toBe(Math.round(1834 * 1.55));
   });
+  it("fecha local de México, no UTC: a las 19:00 CDMX sigue siendo el mismo día", () => {
+    // 2026-12-02 01:00 UTC = 2026-12-01 19:00 en CDMX (UTC−6)
+    const noche = new Date("2026-12-02T01:00:00Z");
+    expect(noche.toISOString().slice(0, 10)).toBe("2026-12-02"); // lo que hacía el código antes
+    expect(localDateIso("America/Mexico_City", noche)).toBe("2026-12-01");
+    expect(localDateIso("America/Tijuana", noche)).toBe("2026-12-01");
+  });
   it("edad cumplida respeta el cumpleaños", () => {
     expect(ageFromBirthdate("1982-12-01", new Date("2026-11-24T12:00:00Z"))).toBe(43);
     expect(ageFromBirthdate("1982-11-01", new Date("2026-11-24T12:00:00Z"))).toBe(44);
@@ -46,6 +53,19 @@ describe("metas iniciales", () => {
     const t = initialTargets({ tdee: 1500, bmr: 1400, weightKg: 60, goal: "perder_grasa" });
     expect(t.kcal).toBe(1400);
     expect(t.reason).toMatch(/mínimo seguro/);
+  });
+  // D-21: caso real que rompía el CHECK de la base (kcal >= 1000)
+  it("piso de 1000 kcal aunque la TMB sea menor (mujer 150 cm, 45 kg, 55 años, sedentaria)", () => {
+    const bmr = bmrMifflin("female", 45, 150, 55); // 952 kcal: menor que 1000
+    expect(bmr).toBeLessThan(MIN_KCAL);
+    const t = initialTargets({ tdee: tdeeEstimate(bmr, "sedentario"), bmr, weightKg: 45, goal: "perder_grasa" });
+    expect(t.kcal).toBe(1000);
+    expect(t.reason).toMatch(/mínimo seguro de 1000 kcal/);
+    expect(t.carbsG).toBeGreaterThanOrEqual(0); // los macros siguen cuadrando sin negativos
+  });
+  it("kcalFloor es el mayor entre TMB y 1000", () => {
+    expect(kcalFloor(952)).toBe(1000);
+    expect(kcalFloor(1834)).toBe(1834);
   });
   it("usa peso de referencia para proteína si se da", () => {
     const t = initialTargets({ tdee: 2800, bmr: 1800, weightKg: 120, goal: "recomposicion", referenceWeightKg: 90 });
@@ -94,6 +114,13 @@ describe("ajuste adaptativo", () => {
     const r = weeklyAdjustment({ ...base, weeklyTrendChangeKg: -1.6, adherencePct: 90 });
     expect(r.changeKcal).toBeGreaterThan(0);
   });
+  it("respeta el piso de 1000 kcal cuando la TMB es menor (D-21)", () => {
+    const small = { kcal: 1080, proteinG: 81, fatG: 32, carbsG: 117, reason: "" };
+    const r = weeklyAdjustment({ current: small, bmr: 952, weightKg: 45, goal: "perder_grasa", weeklyTrendChangeKg: 0.3, adherencePct: 95 });
+    expect(r.next.kcal).toBe(1000);
+    expect(r.changeKcal).toBe(-80);
+    expect(r.next.proteinG).toBe(81); // la proteína no se toca
+  });
   it("respeta el piso de TMB", () => {
     const r = weeklyAdjustment({ ...base, current: { ...current, kcal: 1900 }, weeklyTrendChangeKg: 0.3, adherencePct: 95 });
     expect(r.next.kcal).toBeGreaterThanOrEqual(1834);
@@ -105,6 +132,13 @@ describe("salud", () => {
     expect(waistToHeight(98, 175)).toEqual({ ratio: 0.56, category: "riesgo_aumentado" });
     expect(waistToHeight(85, 175).category).toBe("saludable");
     expect(waistToHeight(110, 175).category).toBe("riesgo_alto");
+  });
+  it("cintura meta = estatura × 0.5 (prototipo: 178 cm → 89 cm)", () => {
+    expect(healthyWaistMaxCm(178)).toBe(89);
+    expect(healthyWaistMaxCm(175)).toBe(87.5);
+    // Coherente con waistToHeight: justo debajo de la meta es "saludable"
+    expect(waistToHeight(healthyWaistMaxCm(178) - 1, 178).category).toBe("saludable");
+    expect(() => healthyWaistMaxCm(0)).toThrow();
   });
   it("PAR-Q+ sin síes = apto", () => {
     expect(parqEvaluate(noParq).result).toBe("apto");

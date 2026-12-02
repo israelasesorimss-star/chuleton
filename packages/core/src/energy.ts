@@ -58,6 +58,17 @@ export function ageFromBirthdate(birthdate: string, today: Date = new Date()): n
   return age;
 }
 
+/**
+ * Fecha "de hoy" (AAAA-MM-DD) en la zona horaria del usuario, NO en UTC.
+ * Sin esto, después de las 18:00 en CDMX (UTC−6) "hoy" ya sería mañana y
+ * comidas, pesajes y metas quedarían en el día equivocado.
+ * `timeZone` = profiles.timezone (por defecto America/Mexico_City).
+ */
+export function localDateIso(timeZone = "America/Mexico_City", now: Date = new Date()): string {
+  // "en-CA" formatea como AAAA-MM-DD
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
 // --- utilidades internas -------------------------------------
 function assertPositive(values: Record<string, number>): void {
   for (const [k, v] of Object.entries(values)) {
