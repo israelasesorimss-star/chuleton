@@ -39,12 +39,9 @@ export const RANGES = {
 
 export type FieldErrors = Partial<Record<keyof OnboardingDraft | "birthdate", string>>;
 
-/** Convierte lo tecleado a número. Acepta coma decimal ("95,5"). Vacío o basura → null. */
-export function parseDecimal(text: string): number | null {
-  const clean = text.trim().replace(",", ".");
-  if (!/^\d+(\.\d+)?$/.test(clean)) return null;
-  return Number(clean);
-}
+// parseDecimal vive en src/lib/numbers.ts (lo usan onboarding y Hoy); se reexporta por compatibilidad
+import { parseDecimal } from "../../lib/numbers";
+export { parseDecimal };
 
 /** Fecha de nacimiento como "AAAA-MM-DD", o null si no es una fecha real (ej. 31 de febrero). */
 export function birthdateIso(d: Pick<OnboardingDraft, "birthDay" | "birthMonth" | "birthYear">): string | null {

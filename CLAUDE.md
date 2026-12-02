@@ -198,6 +198,9 @@ Reglas de verificación:
 | `e1rm` | `(weightKg, reps)` | 1RM estimado (Epley) |
 | `proteinGap` | `(targetG, loggedG[])` | gramos faltantes promedio |
 | `shouldSuggestProduct` | `(targetG, last3DaysG[], foodSuggestionShown)` | `"nada"\|"comida"\|"producto"` |
+| `scaleMacros` | `(per: {kcal, proteinG, carbsG, fatG}, servings)` | macros enteros del registro, o `null` si falta un valor ([DATO PENDIENTE]) |
+| `dayNutrition` | `(target: {kcal, proteinG}, logs: {kcal, proteinG}[])` | consumido / meta / restante / avance de kcal y proteína + registros pendientes |
+| `progressFraction` | `(value, goal)` | avance 0–1 para barras y anillos |
 
 Constantes: `KCAL_PER_KG = 7700`, `MAX_WEEKLY_CHANGE = 150`, `MIN_KCAL = 1000`, `WHTR_HEALTHY_MAX = 0.5`, `ACTIVITY_FACTORS`, `PARQ_GENERAL` (7 claves).
 `goal` válido: `perder_grasa | recomposicion | ganar_musculo | mantener` (igual que el enum `goal_t`).

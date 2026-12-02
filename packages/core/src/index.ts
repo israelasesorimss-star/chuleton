@@ -4,3 +4,4 @@ export * from "./targets.ts";
 export * from "./adaptive.ts";
 export * from "./health.ts";
 export * from "./strength.ts";
+export * from "./nutrition.ts";
