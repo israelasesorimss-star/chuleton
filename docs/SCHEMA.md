@@ -51,6 +51,14 @@
 | `active` | boolean | no | true |
 | `since` | date | no | CURRENT_DATE |
 
+## `coach_usage`
+
+| Columna | Tipo | Nulo | Default |
+| --- | --- | --- | --- |
+| `user_id` | uuid | no |  |
+| `day` | date | no |  |
+| `messages` | integer | no | 0 |
+
 ## `consents`
 
 | Columna | Tipo | Nulo | Default |

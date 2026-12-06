@@ -28,7 +28,7 @@ chuleton/
 │   └── src/strength.ts          1RM estimado, brecha de proteína, regla de tienda
 ├── packages/design-tokens/      Colores, tipografía, espaciado + verificador de contraste
 └── supabase/
-    ├── migrations/              0001_init (32 tablas, RLS, consentimiento) · 0002 fix RLS · 0003 estilo de vida · 0004 búsqueda sin acentos · 0005 check-in propuesto + cron
+    ├── migrations/              0001_init (32 tablas, RLS, consentimiento) · 0002 fix RLS · 0003 estilo de vida · 0004 búsqueda sin acentos · 0005 check-in propuesto + cron · 0006 coach (límite diario, aplicar propuestas) · 0007 reembolso del coach
     ├── seed.sql                 Ejercicios, alimentos, receta y productos de ejemplo
     ├── seed-dev-plan.sql        Plan semanal de prueba para un usuario local (solo desarrollo)
     ├── seed-dev-program.sql     Programa de entrenamiento de prueba (solo desarrollo)
@@ -41,10 +41,10 @@ chuleton/
 | Pieza | Estado |
 | --- | --- |
 | Motor de cálculo | 47 pruebas pasan; tipado estricto sin errores |
-| Base de datos | Migraciones 0001–0005 + seed corren en Postgres 16; 48 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in) pasan |
+| Base de datos | Migraciones 0001–0007 + seed corren en Postgres 16; 58 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in, coach) pasan |
 | Tokens de diseño | 18 combinaciones de color cumplen contraste ≥ 4.5:1 |
-| Edge Functions | 4 funciones; `deno check` + 6 pruebas `deno test` (check-in); falta probarlas con `supabase functions serve` |
-| App móvil | SDK 58; acceso, onboarding, Hoy, Entrenar y Progreso (gráficas de peso, cintura y fuerza; check-in aceptar/rechazar); tipado + 68 pruebas de lógica + 34 de pantallas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
+| Edge Functions | 4 funciones; `deno check` + 20 pruebas `deno test` (check-in y coach con respuestas simuladas); coach-ai con el SDK oficial de Anthropic. Falta probarlas con `supabase functions serve` y una llave real |
+| App móvil | SDK 58; acceso, onboarding, Hoy, Entrenar, Progreso y Coach IA (chat con propuestas que el usuario aplica o rechaza); tipado + 68 pruebas de lógica + 43 de pantallas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
 
 ## Cómo arrancar (para el desarrollador)
 
@@ -62,7 +62,8 @@ chuleton/
 5. Copiar la sección "App móvil" de `.env.example` a `apps/mobile/.env` y llenar URL, llave anon e IDs de Google.
 6. `cd apps/mobile && npx expo install --fix && npx expo run:ios` (o `run:android`). El login nativo de Apple/Google
    necesita un *dev build*; no funciona en Expo Go.
-7. Secretos del servidor: `supabase secrets set ANTHROPIC_API_KEY=... CLAUDE_MODEL=...`.
+7. Secretos del servidor: `supabase secrets set ANTHROPIC_API_KEY=... CLAUDE_MODEL=claude-opus-5-5 COACH_DAILY_LIMIT=20`.
+   La llave se crea en console.anthropic.com (API Keys) y SOLO va en los secretos de Supabase, nunca en la app ni en el repo.
 8. Programar el check-in semanal (lunes 6:00 hora de México = 12:00 UTC). La migración `0005` crea el cron
    si el proyecto tiene `pg_cron` y `pg_net`. Solo falta guardar en **Vault** (SQL Editor de Supabase) la URL del
    proyecto y la llave de servicio, que NUNCA van en el repositorio:

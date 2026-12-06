@@ -61,6 +61,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"coach_usage": {
+                  Row: {
+                    "day": string,"messages": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"messages"?: number,"user_id": string
+                  }
+                  Update: {
+                    "day"?: string,"messages"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"consents": {
                   Row: {
                     "accepted_at": string,"id": string,"kind": Database["public"]['Enums']["consent_t"],"revoked_at": string | null,"user_id": string,"version": string
@@ -569,7 +583,16 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "current_role_name":
+            "apply_coach_proposal":
+{ Args: { "p_conversation": string }; Returns: string
+                           },
+"coach_consume_quota":
+{ Args: { "p_limit": number }; Returns: boolean
+                           },
+"coach_refund_quota":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
+"current_role_name":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["role_t"]
                            },
 "dearmor":
