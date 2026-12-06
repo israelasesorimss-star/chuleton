@@ -419,6 +419,12 @@
 | `kcal_change` | integer | no | 0 |
 | `accepted` | boolean | sí |  |
 | `created_at` | timestamp with time zone | no | now() |
+| `proposed_kcal` | integer | sí |  |
+| `proposed_protein_g` | integer | sí |  |
+| `proposed_carbs_g` | integer | sí |  |
+| `proposed_fat_g` | integer | sí |  |
+| `reason_text` | text | sí |  |
+| `decided_at` | timestamp with time zone | sí |  |
 
 ## `workout_logs`
 

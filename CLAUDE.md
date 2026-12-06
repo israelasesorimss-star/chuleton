@@ -246,6 +246,7 @@ Una tarea está terminada solo si:
 | Contraste de colores | `npm run check:contrast` |
 | Pruebas de RLS (Postgres local) | `npm run db:test` |
 | Tipado de Edge Functions | `cd supabase/functions && deno check */index.ts` |
+| Pruebas de Edge Functions | `cd supabase/functions && deno test --no-lock` |
 | Base local | `supabase start` → `supabase db reset` |
 | Tipos de la base | `supabase gen types typescript --local > apps/mobile/src/lib/database.types.ts` |
 | Tipos de la base sin Docker | `bash scripts/gen-types.sh` |

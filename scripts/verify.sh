@@ -24,9 +24,10 @@ if command -v initdb >/dev/null 2>&1 || [ -x /usr/lib/postgresql/16/bin/initdb ]
     ok "migración, seed y pruebas RLS"; else bad "base de datos (ver /tmp/v_db.log)"; fi
 else skip "base de datos" "Postgres local no instalado"; fi
 
-echo "4) Edge Functions (tipado Deno)"
+echo "4) Edge Functions (tipado + pruebas Deno)"
 if command -v deno >/dev/null 2>&1; then
   if (cd supabase/functions && deno check --no-lock */index.ts >/tmp/v_deno.log 2>&1); then ok "deno check"; else bad "deno check (ver /tmp/v_deno.log)"; fi
+  if (cd supabase/functions && deno test --no-lock >/tmp/v_deno_test.log 2>&1); then ok "deno test (lógica de funciones)"; else bad "deno test (ver /tmp/v_deno_test.log)"; fi
 else skip "deno check" "deno no instalado"; fi
 
 echo "5) App móvil (tipado + pruebas de lógica + pruebas de pantallas)"

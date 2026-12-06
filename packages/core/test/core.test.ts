@@ -233,3 +233,44 @@ describe("sesión en vivo y squash (Etapa 4)", () => {
     expect(e1rm(28, 9)).toBe(36.4);
   });
 });
+
+describe("ajuste semanal: casos borde (Etapa 5)", () => {
+  const current = { kcal: 2270, proteinG: 165, fatG: 68, carbsG: 263, reason: "" };
+  const base = { current, bmr: 1834, weightKg: 95.5, goal: "perder_grasa" as const };
+
+  it("adherencia exactamente 70% SÍ ajusta (la regla es < 70)", () => {
+    expect(weeklyAdjustment({ ...base, weeklyTrendChangeKg: 0.1, adherencePct: 70 }).changeKcal).toBe(-150);
+    expect(weeklyAdjustment({ ...base, weeklyTrendChangeKg: 0.1, adherencePct: 69 }).changeKcal).toBe(0);
+  });
+
+  it("ganar músculo: la cintura que baja NO congela el plan (regla 2 no aplica)", () => {
+    const r = weeklyAdjustment({ ...base, goal: "ganar_musculo", weeklyTrendChangeKg: -0.3, weeklyWaistChangeCm: -1, adherencePct: 90 });
+    expect(r.changeKcal).toBeGreaterThan(0);
+  });
+
+  it("subir calorías también respeta el tope de +150", () => {
+    const r = weeklyAdjustment({ ...base, weeklyTrendChangeKg: -3, adherencePct: 90 });
+    expect(r.changeKcal).toBe(150);
+  });
+
+  it("CASO BORDE: si la meta actual quedó bajo el piso, la corrección puede pasar de +150", () => {
+    // Pasa si la TMB del check-in es mayor que la usada al crear la meta (ej. Katch vs Mifflin).
+    // Hoy gana el piso de seguridad (D-21) sobre el tope semanal: se documenta, no se cambia.
+    const r = weeklyAdjustment({ ...base, current: { ...current, kcal: 1500 }, weeklyTrendChangeKg: 0.5, adherencePct: 90 });
+    expect(r.next.kcal).toBe(1834);
+    expect(r.changeKcal).toBe(334);
+  });
+
+  it("CASO BORDE: con pocas calorías y mucha proteína los macros pueden superar las kcal (carbohidrato en 0)", () => {
+    const tiny = { kcal: 1150, proteinG: 200, fatG: 35, carbsG: 0, reason: "" };
+    const r = weeklyAdjustment({ ...base, current: tiny, bmr: 1000, weightKg: 110, weeklyTrendChangeKg: 0.5, adherencePct: 90 });
+    expect(r.next.carbsG).toBe(0);
+    expect(r.next.proteinG * 4 + r.next.fatG * 9).toBeGreaterThan(r.next.kcal); // [VALIDAR NUTRIÓLOGO]
+  });
+
+  it("peso tendencial: entrada desordenada y un solo pesaje", () => {
+    expect(trendWeight([{ date: "2026-11-03", kg: 95 }, { date: "2026-11-01", kg: 96 }]).map((p) => p.date)).toEqual(["2026-11-01", "2026-11-03"]);
+    expect(trendWeight([{ date: "2026-11-01", kg: 95.5 }])).toEqual([{ date: "2026-11-01", kg: 95.5 }]);
+    expect(trendWeight([])).toEqual([]);
+  });
+});
