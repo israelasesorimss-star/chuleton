@@ -50,10 +50,7 @@ Deno.serve(async (req) => {
     : Response.json(results[0]);
 });
 
-/**
- * Usuarios con perfil completo y meta vigente. PROVISIONAL (D-28): hasta que exista
- * el paywall (Etapa 9) se procesa a todos; después se limitará según la suscripción.
- */
+/** Usuarios con perfil completo: el check-in es para TODOS, no solo premium (D-30). */
 async function usersToProcess(db: SupabaseClient): Promise<string[]> {
   const { data } = await db.from("profiles").select("id").not("sex", "is", null).not("birthdate", "is", null).not("height_cm", "is", null);
   return (data ?? []).map((r) => r.id as string);
