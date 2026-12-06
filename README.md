@@ -39,19 +39,22 @@ chuleton/
 | Pieza | Estado |
 | --- | --- |
 | Motor de cálculo | 26 pruebas pasan; tipado estricto sin errores |
-| Base de datos | Migración + seed corren en Postgres 16; 8 pruebas de seguridad pasan |
+| Base de datos | Migraciones 0001–0002 + seed corren en Postgres 16; 16 pruebas de seguridad pasan |
 | Tokens de diseño | 18 combinaciones de color cumplen contraste ≥ 4.5:1 |
 | Edge Functions | 4 funciones; tipado verificado con `deno check`; falta probarlas con `supabase functions serve` |
-| App móvil | Esqueleto de navegación y pantalla Hoy; falta `npm install` y correr en simulador |
+| App móvil | SDK 58; acceso (Apple, Google, correo), guard de sesión/onboarding y Perfil; tipado + 10 pruebas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
 
 ## Cómo arrancar (para el desarrollador)
 
 1. Instalar Node 20+, Supabase CLI y Expo (EAS CLI).
 2. `npm install` en la raíz.
 3. `npm test` (motor) · `npm run check:contrast` (colores) · `npm run db:test` (base de datos).
+   Tipos de la base: `supabase gen types typescript --local > apps/mobile/src/lib/database.types.ts`
+   (con Docker) o `bash scripts/gen-types.sh` (sin Docker: Postgres local + CLI de Supabase).
 4. `supabase start` → `supabase db reset` (aplica migración + seed).
-5. Copiar `.env.example` a `.env` y llenar URL y llave anon.
-6. `cd apps/mobile && npx expo install --fix && npx expo start`.
+5. Copiar la sección "App móvil" de `.env.example` a `apps/mobile/.env` y llenar URL, llave anon e IDs de Google.
+6. `cd apps/mobile && npx expo install --fix && npx expo run:ios` (o `run:android`). El login nativo de Apple/Google
+   necesita un *dev build*; no funciona en Expo Go.
 7. Secretos del servidor: `supabase secrets set ANTHROPIC_API_KEY=... CLAUDE_MODEL=...`.
 8. Programar el cron de `checkin-weekly` (lunes 6:00, hora de México).
 

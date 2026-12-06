@@ -29,7 +29,11 @@ if command -v deno >/dev/null 2>&1; then
   if (cd supabase/functions && deno check --no-lock */index.ts >/tmp/v_deno.log 2>&1); then ok "deno check"; else bad "deno check (ver /tmp/v_deno.log)"; fi
 else skip "deno check" "deno no instalado"; fi
 
-echo "5) Reglas del documento maestro (búsquedas estáticas)"
+echo "5) App móvil (tipado + pruebas)"
+if (cd apps/mobile && npx --no-install tsc --noEmit >/tmp/v_app_tsc.log 2>&1); then ok "tipado de apps/mobile"; else bad "tipado de apps/mobile (ver /tmp/v_app_tsc.log)"; fi
+if (cd apps/mobile && npx --no-install vitest run >/tmp/v_app.log 2>&1); then ok "pruebas de apps/mobile"; else bad "pruebas de apps/mobile (ver /tmp/v_app.log)"; fi
+
+echo "6) Reglas del documento maestro (búsquedas estáticas)"
 # 5.1 Nada de service_role en la app
 if grep -rn "service_role\|SERVICE_ROLE" apps/mobile --include=*.ts --include=*.tsx >/dev/null 2>&1; then bad "service_role aparece en apps/mobile"; else ok "sin service_role en la app"; fi
 # 5.3 La app no llama directo a la API de Claude

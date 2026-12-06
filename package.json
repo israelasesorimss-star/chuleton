@@ -1,11 +1,19 @@
 {
   "name": "chuleton",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "verify": "bash scripts/verify.sh",
     "test": "npm --workspace @chuleton/core test",
     "check:contrast": "node packages/design-tokens/check-contrast.mjs",
     "db:test": "bash supabase/tests/run.sh"
+  },
+  "//overrides": "Una sola copia de React en todo el monorepo (dos copias = error \"invalid hook call\"). Deben coincidir con apps/mobile/package.json, que fija npx expo install.",
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   }
 }

@@ -15,7 +15,10 @@
         "NSCameraUsageDescription": "Para fotos de progreso y registrar comida.",
         "NSPhotoLibraryUsageDescription": "Para elegir fotos de progreso."
       },
-      "entitlements": { "com.apple.developer.healthkit": true }
+      "entitlements": {
+        "com.apple.developer.healthkit": true
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "package": "mx.chuleton.app",
@@ -27,7 +30,13 @@
         "android.permission.health.READ_WEIGHT"
       ]
     },
-    "plugins": ["expo-router", "expo-secure-store"],
-    "experiments": { "typedRoutes": true }
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-apple-authentication"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }
