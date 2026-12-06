@@ -531,14 +531,14 @@ isOneToOne: false
                   ]
                 },"weekly_checkins": {
                   Row: {
-                    "accepted": boolean | null,"adherence_pct": number | null,"created_at": string,"energy_1_10": number | null,"id": string,"kcal_change": number,"trend_weight_kg": number | null,"user_id": string,"waist_cm": number | null,"week_start": string
+                    "accepted": boolean | null,"adherence_pct": number | null,"created_at": string,"decided_at": string | null,"energy_1_10": number | null,"id": string,"kcal_change": number,"proposed_carbs_g": number | null,"proposed_fat_g": number | null,"proposed_kcal": number | null,"proposed_protein_g": number | null,"reason_text": string | null,"trend_weight_kg": number | null,"user_id": string,"waist_cm": number | null,"week_start": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted"?: boolean | null,"adherence_pct"?: number | null,"created_at"?: string,"energy_1_10"?: number | null,"id"?: string,"kcal_change"?: number,"trend_weight_kg"?: number | null,"user_id": string,"waist_cm"?: number | null,"week_start": string
+                    "accepted"?: boolean | null,"adherence_pct"?: number | null,"created_at"?: string,"decided_at"?: string | null,"energy_1_10"?: number | null,"id"?: string,"kcal_change"?: number,"proposed_carbs_g"?: number | null,"proposed_fat_g"?: number | null,"proposed_kcal"?: number | null,"proposed_protein_g"?: number | null,"reason_text"?: string | null,"trend_weight_kg"?: number | null,"user_id": string,"waist_cm"?: number | null,"week_start": string
                   }
                   Update: {
-                    "accepted"?: boolean | null,"adherence_pct"?: number | null,"created_at"?: string,"energy_1_10"?: number | null,"id"?: string,"kcal_change"?: number,"trend_weight_kg"?: number | null,"user_id"?: string,"waist_cm"?: number | null,"week_start"?: string
+                    "accepted"?: boolean | null,"adherence_pct"?: number | null,"created_at"?: string,"decided_at"?: string | null,"energy_1_10"?: number | null,"id"?: string,"kcal_change"?: number,"proposed_carbs_g"?: number | null,"proposed_fat_g"?: number | null,"proposed_kcal"?: number | null,"proposed_protein_g"?: number | null,"reason_text"?: string | null,"trend_weight_kg"?: number | null,"user_id"?: string,"waist_cm"?: number | null,"week_start"?: string
                   }
                   Relationships: [
                     
@@ -574,6 +574,9 @@ isOneToOne: false
                            },
 "dearmor":
 { Args: { "": string }; Returns: string
+                           },
+"decide_checkin":
+{ Args: { "p_accept": boolean,"p_checkin": string }; Returns: string
                            },
 "f_unaccent":
 { Args: { "": string }; Returns: string

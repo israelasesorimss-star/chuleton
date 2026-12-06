@@ -28,7 +28,7 @@ chuleton/
 │   └── src/strength.ts          1RM estimado, brecha de proteína, regla de tienda
 ├── packages/design-tokens/      Colores, tipografía, espaciado + verificador de contraste
 └── supabase/
-    ├── migrations/              0001_init (32 tablas, RLS, consentimiento) · 0002 fix RLS · 0003 estilo de vida · 0004 búsqueda sin acentos
+    ├── migrations/              0001_init (32 tablas, RLS, consentimiento) · 0002 fix RLS · 0003 estilo de vida · 0004 búsqueda sin acentos · 0005 check-in propuesto + cron
     ├── seed.sql                 Ejercicios, alimentos, receta y productos de ejemplo
     ├── seed-dev-plan.sql        Plan semanal de prueba para un usuario local (solo desarrollo)
     ├── seed-dev-program.sql     Programa de entrenamiento de prueba (solo desarrollo)
@@ -40,11 +40,11 @@ chuleton/
 
 | Pieza | Estado |
 | --- | --- |
-| Motor de cálculo | 41 pruebas pasan; tipado estricto sin errores |
-| Base de datos | Migraciones 0001–0004 + seed corren en Postgres 16; 42 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar) pasan |
+| Motor de cálculo | 47 pruebas pasan; tipado estricto sin errores |
+| Base de datos | Migraciones 0001–0005 + seed corren en Postgres 16; 48 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in) pasan |
 | Tokens de diseño | 18 combinaciones de color cumplen contraste ≥ 4.5:1 |
-| Edge Functions | 4 funciones; tipado verificado con `deno check`; falta probarlas con `supabase functions serve` |
-| App móvil | SDK 58; acceso, onboarding, Hoy y Entrenar (semana, sesión en vivo sin conexión, squash con chequeo de síntomas); tipado + 59 pruebas de lógica + 23 de pantallas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
+| Edge Functions | 4 funciones; `deno check` + 6 pruebas `deno test` (check-in); falta probarlas con `supabase functions serve` |
+| App móvil | SDK 58; acceso, onboarding, Hoy, Entrenar y Progreso (gráficas de peso, cintura y fuerza; check-in aceptar/rechazar); tipado + 68 pruebas de lógica + 34 de pantallas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
 
 ## Cómo arrancar (para el desarrollador)
 
@@ -63,7 +63,12 @@ chuleton/
 6. `cd apps/mobile && npx expo install --fix && npx expo run:ios` (o `run:android`). El login nativo de Apple/Google
    necesita un *dev build*; no funciona en Expo Go.
 7. Secretos del servidor: `supabase secrets set ANTHROPIC_API_KEY=... CLAUDE_MODEL=...`.
-8. Programar el cron de `checkin-weekly` (lunes 6:00, hora de México).
+8. Programar el check-in semanal (lunes 6:00 hora de México = 12:00 UTC). La migración `0005` crea el cron
+   si el proyecto tiene `pg_cron` y `pg_net`. Solo falta guardar en **Vault** (SQL Editor de Supabase) la URL del
+   proyecto y la llave de servicio, que NUNCA van en el repositorio:
+   `select vault.create_secret('https://TU-PROYECTO.supabase.co', 'project_url');`
+   `select vault.create_secret('TU_SERVICE_ROLE_KEY', 'service_role_key');`
+   Revisar con `select * from cron.job;` (debe aparecer `checkin-weekly-lunes-6am-mx`).
 
 ## Antes de producción
 

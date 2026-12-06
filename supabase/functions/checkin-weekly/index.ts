@@ -1,89 +1,99 @@
 // ============================================================
 // Edge Function: checkin-weekly
 // ------------------------------------------------------------
-// Corre cada lunes 6:00 (cron) o cuando el usuario cierra su
-// check-in. Por cada usuario activo:
-//   1) junta pesos y cintura de los últimos 14 días
-//   2) calcula peso tendencial y cambio semanal
-//   3) aplica weeklyAdjustment (motor compartido)
-//   4) guarda el check-in y, si cambia, una nueva meta
-// ANTES DE DESPLEGAR: definir SUPABASE_URL y
-// SUPABASE_SERVICE_ROLE_KEY como secretos del proyecto.
+// Corre cada lunes 6:00 hora de México (cron, migración 0005) o cuando
+// el usuario pide su check-in desde Progreso. Por cada usuario:
+//   1) junta pesos, cintura y % grasa de los últimos 14 días
+//   2) calcula la PROPUESTA con compute.ts (todo desde packages/core)
+//   3) la guarda en weekly_checkins SIN tocar `targets`
+// El usuario decide en la app: decide_checkin (SQL) crea la meta nueva
+// al aceptar; al rechazar, la anterior sigue (nada que revertir).
+//
+// Quién puede llamarla:
+//   - El cron, con la llave de servicio → procesa a todos.
+//   - Un usuario con su sesión → SOLO se procesa a sí mismo. (Antes
+//     aceptaba cualquier userId en el cuerpo: un usuario podía ver el
+//     ajuste de otra persona.)
+// No se registran datos de salud en logs (CLAUDE.md §5.1).
+// ANTES DE DESPLEGAR: SUPABASE_URL, SUPABASE_ANON_KEY y
+// SUPABASE_SERVICE_ROLE_KEY existen por defecto en Supabase.
 // ============================================================
-import { createClient } from "jsr:@supabase/supabase-js@2";
-import { trendWeight, weeklyAdjustment, bmrMifflin, ageFromBirthdate } from "../../../packages/core/src/index.ts";
+import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { localDateIso } from "../../../packages/core/src/index.ts";
+import { addDays, computeCheckin, mondayOf } from "./compute.ts";
 
-const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const URL = Deno.env.get("SUPABASE_URL")!;
 
 Deno.serve(async (req) => {
-  // Opcional: procesar solo un usuario si viene en el cuerpo
-  const { userId } = await req.json().catch(() => ({}));
-  const users = userId ? [userId] : await activeUserIds();
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const isCron = token !== "" && token === SERVICE_KEY;
+
+  let db: SupabaseClient;
+  let users: string[];
+  if (isCron) {
+    db = createClient(URL, SERVICE_KEY);
+    users = await usersToProcess(db);
+  } else {
+    // Usuario normal: cliente con SU token → RLS aplica y solo se procesa a sí mismo
+    db = createClient(URL, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: `Bearer ${token}` } } });
+    const { data: { user } } = await db.auth.getUser();
+    if (!user) return Response.json({ error: "Tu sesión expiró. Vuelve a entrar." }, { status: 401 });
+    users = [user.id];
+  }
+
   const results = [];
-  for (const id of users) results.push(await processUser(id));
-  return Response.json({ processed: results.length, results });
+  for (const id of users) results.push(await processUser(db, id));
+  // Al usuario solo le devolvemos lo suyo; al cron, un resumen sin cifras de salud
+  return isCron
+    ? Response.json({ processed: results.length, proposed: results.filter((r) => r.status === "propuesto").length })
+    : Response.json(results[0]);
 });
 
-async function activeUserIds(): Promise<string[]> {
-  const { data } = await supabase.from("subscriptions").select("user_id").in("status", ["trial", "active", "grace"]);
-  return (data ?? []).map((r) => r.user_id);
+/** Usuarios con perfil completo: el check-in es para TODOS, no solo premium (D-30). */
+async function usersToProcess(db: SupabaseClient): Promise<string[]> {
+  const { data } = await db.from("profiles").select("id").not("sex", "is", null).not("birthdate", "is", null).not("height_cm", "is", null);
+  return (data ?? []).map((r) => r.id as string);
 }
 
-async function processUser(userId: string) {
-  const since = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
-  const weekStart = mondayOf(new Date());
+type UserResult = { status: "propuesto" | "sin_cambio" | "omitido" | "ya_decidido" | "error"; reason?: string; changeKcal?: number };
 
-  const [{ data: profile }, { data: meas }, { data: target }, { data: logs }] = await Promise.all([
-    supabase.from("profiles").select("sex, birthdate, height_cm, goal").eq("id", userId).single(),
-    supabase.from("body_measurements").select("measured_on, weight_kg, waist_cm").eq("user_id", userId).gte("measured_on", since).order("measured_on"),
-    supabase.from("targets").select("*").eq("user_id", userId).order("effective_from", { ascending: false }).limit(1).single(),
-    supabase.from("food_logs").select("logged_on").eq("user_id", userId).gte("logged_on", weekStartMinus(weekStart, 7)),
+async function processUser(db: SupabaseClient, userId: string): Promise<UserResult> {
+  const { data: profile } = await db.from("profiles").select("sex, birthdate, height_cm, goal, timezone").eq("id", userId).maybeSingle();
+  if (!profile) return { status: "omitido", reason: "sin perfil" };
+  const today = localDateIso(profile.timezone ?? "America/Mexico_City");
+  const weekStart = mondayOf(today);
+
+  // Si ya decidió el check-in de esta semana, no se sobrescribe su decisión
+  const { data: existing } = await db.from("weekly_checkins").select("accepted").eq("user_id", userId).eq("week_start", weekStart).maybeSingle();
+  if (existing && existing.accepted !== null) return { status: "ya_decidido" };
+
+  const [{ data: meas }, { data: target }, { data: logs }] = await Promise.all([
+    db.from("body_measurements").select("measured_on, weight_kg, waist_cm, body_fat_pct").eq("user_id", userId).gte("measured_on", addDays(today, -14)),
+    db.from("targets").select("kcal, protein_g, carbs_g, fat_g").eq("user_id", userId)
+      .order("effective_from", { ascending: false }).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    db.from("food_logs").select("logged_on").eq("user_id", userId).gte("logged_on", addDays(weekStart, -7)).lt("logged_on", weekStart),
   ]);
-  if (!profile || !target || !meas || meas.length < 4) return { userId, skipped: "datos insuficientes" };
+  if (!target) return { status: "omitido", reason: "sin meta" };
 
-  // Peso tendencial y cambio de la última semana
-  const trend = trendWeight(meas.filter((m) => m.weight_kg).map((m) => ({ date: m.measured_on, kg: Number(m.weight_kg) })));
-  const last = trend.at(-1)!;
-  const weekAgo = trend.find((t) => t.date >= weekStartMinus(weekStart, 7)) ?? trend[0];
-  const waists = meas.filter((m) => m.waist_cm).map((m) => Number(m.waist_cm));
-  const waistChange = waists.length >= 2 ? waists.at(-1)! - waists[0] : undefined;
-
-  // Adherencia = días con registro de comida / 7
-  const loggedDays = new Set((logs ?? []).map((l) => l.logged_on)).size;
-  const adherencePct = Math.round((loggedDays / 7) * 100);
-
-  const age = ageFromBirthdate(profile.birthdate);
-  const bmr = bmrMifflin(profile.sex, last.kg, Number(profile.height_cm), age);
-
-  const result = weeklyAdjustment({
-    current: { kcal: target.kcal, proteinG: target.protein_g, fatG: target.fat_g, carbsG: target.carbs_g, reason: "" },
-    bmr,
-    weeklyTrendChangeKg: last.kg - weekAgo.kg,
-    weeklyWaistChangeCm: waistChange,
-    adherencePct,
-    weightKg: last.kg,
-    goal: profile.goal,
+  const out = computeCheckin({
+    today, profile, target,
+    measurements: (meas ?? []).map((m) => ({ ...m, weight_kg: m.weight_kg === null ? null : Number(m.weight_kg),
+      waist_cm: m.waist_cm === null ? null : Number(m.waist_cm), body_fat_pct: m.body_fat_pct === null ? null : Number(m.body_fat_pct) })),
+    loggedDays: (logs ?? []).map((l) => l.logged_on as string),
   });
+  if ("skipped" in out) return { status: "omitido", reason: out.skipped };
 
-  await supabase.from("weekly_checkins").upsert({
-    user_id: userId, week_start: weekStart, trend_weight_kg: last.kg,
-    waist_cm: waists.at(-1) ?? null, adherence_pct: adherencePct, kcal_change: result.changeKcal,
+  // Guardar la PROPUESTA (accepted queda en null hasta que el usuario decida)
+  const { error } = await db.from("weekly_checkins").upsert({
+    user_id: userId, week_start: out.weekStart, trend_weight_kg: out.trendWeightKg, waist_cm: out.waistCm,
+    adherence_pct: out.adherencePct, kcal_change: out.result.changeKcal, reason_text: out.result.reason,
+    proposed_kcal: out.proposed?.kcal ?? null, proposed_protein_g: out.proposed?.proteinG ?? null,
+    proposed_carbs_g: out.proposed?.carbsG ?? null, proposed_fat_g: out.proposed?.fatG ?? null,
   }, { onConflict: "user_id,week_start" });
-
-  if (result.changeKcal !== 0) {
-    await supabase.from("targets").insert({
-      user_id: userId, effective_from: weekStart, kcal: result.next.kcal, protein_g: result.next.proteinG,
-      carbs_g: result.next.carbsG, fat_g: result.next.fatG, steps: target.steps, water_ml: target.water_ml,
-      reason_kind: "ajuste_semanal", reason_text: result.reason,
-    });
+  if (error) {
+    console.error(`checkin-weekly: no se pudo guardar (código ${error.code ?? "?"})`); // sin datos de salud
+    return { status: "error" };
   }
-  return { userId, change: result.changeKcal, reason: result.reason };
-}
-
-function mondayOf(d: Date): string {
-  const day = (d.getUTCDay() + 6) % 7; // 0 = lunes
-  return new Date(d.getTime() - day * 864e5).toISOString().slice(0, 10);
-}
-function weekStartMinus(iso: string, days: number): string {
-  return new Date(Date.parse(iso) - days * 864e5).toISOString().slice(0, 10);
+  return { status: out.proposed ? "propuesto" : "sin_cambio", reason: out.result.reason, changeKcal: out.result.changeKcal };
 }
