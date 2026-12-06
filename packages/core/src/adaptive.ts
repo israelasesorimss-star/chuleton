@@ -8,7 +8,7 @@
 // 3) weeklyAdjustment: decide si mover las calorías y cuánto.
 // ============================================================
 
-import type { Targets } from "./targets.ts";
+import { kcalFloor, type Targets } from "./targets.ts";
 
 /** ~7,700 kcal equivalen a 1 kg de tejido corporal (aprox.). */
 export const KCAL_PER_KG = 7700;
@@ -106,8 +106,9 @@ export function weeklyAdjustment(input: WeeklyInput): WeeklyResult {
   const rawChange = -((gapKg * KCAL_PER_KG) / 7);
   let changeKcal = clamp(Math.round(rawChange / 10) * 10, -MAX_WEEKLY_CHANGE, MAX_WEEKLY_CHANGE);
 
-  // Regla 3: nunca bajar de la TMB.
-  if (current.kcal + changeKcal < bmr) changeKcal = bmr - current.kcal;
+  // Regla 3: nunca bajar de la TMB ni de MIN_KCAL (D-21).
+  const floor = kcalFloor(bmr);
+  if (current.kcal + changeKcal < floor) changeKcal = floor - current.kcal;
   if (changeKcal === 0) return keep(current, "Ya estás en el mínimo seguro de calorías; ajustamos con pasos y entrenamiento.");
 
   // El cambio se aplica a carbohidrato y grasa; la proteína no se toca.

@@ -28,7 +28,7 @@ chuleton/
 │   └── src/strength.ts          1RM estimado, brecha de proteína, regla de tienda
 ├── packages/design-tokens/      Colores, tipografía, espaciado + verificador de contraste
 └── supabase/
-    ├── migrations/0001_init.sql 32 tablas, RLS, consentimiento obligatorio para salud
+    ├── migrations/              0001_init (32 tablas, RLS, consentimiento) · 0002 fix RLS · 0003 estilo de vida
     ├── seed.sql                 Ejercicios, alimentos, receta y productos de ejemplo
     ├── functions/               onboarding-complete · checkin-weekly · coach-ai · store-recommendations
     └── tests/                   Pruebas de seguridad (RLS) en Postgres local
@@ -38,11 +38,11 @@ chuleton/
 
 | Pieza | Estado |
 | --- | --- |
-| Motor de cálculo | 26 pruebas pasan; tipado estricto sin errores |
-| Base de datos | Migraciones 0001–0002 + seed corren en Postgres 16; 16 pruebas de seguridad pasan |
+| Motor de cálculo | 31 pruebas pasan; tipado estricto sin errores |
+| Base de datos | Migraciones 0001–0003 + seed corren en Postgres 16; 26 pruebas (RLS, flujo de onboarding, estilo de vida) pasan |
 | Tokens de diseño | 18 combinaciones de color cumplen contraste ≥ 4.5:1 |
 | Edge Functions | 4 funciones; tipado verificado con `deno check`; falta probarlas con `supabase functions serve` |
-| App móvil | SDK 58; acceso (Apple, Google, correo), guard de sesión/onboarding y Perfil; tipado + 10 pruebas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
+| App móvil | SDK 58; acceso, guard, Perfil y onboarding completo (8 pasos + resultado + paywall vacío); tipado + 27 pruebas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
 
 ## Cómo arrancar (para el desarrollador)
 
@@ -51,6 +51,7 @@ chuleton/
 3. `npm test` (motor) · `npm run check:contrast` (colores) · `npm run db:test` (base de datos).
    Tipos de la base: `supabase gen types typescript --local > apps/mobile/src/lib/database.types.ts`
    (con Docker) o `bash scripts/gen-types.sh` (sin Docker: Postgres local + CLI de Supabase).
+   Tras cada migración: `bash scripts/gen-schema-doc.sh` regenera `docs/SCHEMA.md`.
 4. `supabase start` → `supabase db reset` (aplica migración + seed).
 5. Copiar la sección "App móvil" de `.env.example` a `apps/mobile/.env` y llenar URL, llave anon e IDs de Google.
 6. `cd apps/mobile && npx expo install --fix && npx expo run:ios` (o `run:android`). El login nativo de Apple/Google
