@@ -14,12 +14,13 @@ const assert = (cond: boolean, msg: string) => { if (!cond) throw new Error(msg)
 
 /** Dependencias falsas: guardan lo que pasa para revisarlo en cada prueba. */
 function fakeDeps(model: ModelResult, over: Partial<CoachDeps> = {}) {
-  const calls = { model: [] as { system: string; messages: { role: string; content: string }[] }[], saved: [] as unknown[], quota: 0 };
+  const calls = { model: [] as { system: string; messages: { role: string; content: string }[] }[], saved: [] as unknown[], quota: 0, refunds: [] as string[] };
   const deps: CoachDeps = {
     dailyLimit: 20,
     now: () => new Date("2026-12-06T18:00:00Z"),
     getUserId: async () => "u1",
     consumeQuota: async () => { calls.quota++; return true; },
+    refundQuota: async (u) => { calls.refunds.push(u); },
     loadContext: async () => ({ profile: { goal: "perder_grasa", level: "intermedio" }, target: { kcal: 2272 } }),
     loadConversation: async () => null,
     saveConversation: async (p) => { calls.saved.push(p); return p.conversationId ?? "conv-nueva"; },
@@ -74,6 +75,14 @@ Deno.test("ERROR 5xx del modelo → 502 con mensaje en español y NO se guarda n
   assertEquals(r.status, 502);
   assertEquals(r.body.error, "El coach no está disponible en este momento. Intenta en unos minutos.");
   assertEquals(calls.saved.length, 0);
+  assertEquals(calls.refunds, ["u1"], "el mensaje fallido se devuelve al límite del día");
+});
+
+Deno.test("respuesta exitosa NO devuelve el mensaje (sí cuenta para el límite)", async () => {
+  const { deps, calls } = fakeDeps({ kind: "ok", text: valid });
+  await handleCoach({ message: "hola" }, deps);
+  assertEquals(calls.quota, 1);
+  assertEquals(calls.refunds.length, 0);
 });
 
 Deno.test("límite de Anthropic (429) → 503 (servicio ocupado), distinto del límite diario", async () => {

@@ -60,6 +60,12 @@ Deno.serve(async (req) => {
     dailyLimit: DAILY_LIMIT,
     now: () => new Date(),
     getUserId: async () => (await supabase.auth.getUser()).data.user?.id ?? null,
+    // Reembolso con la llave de servicio: la app no puede llamarlo (migración 0007)
+    refundQuota: async (userId) => {
+      const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      const { error } = await admin.rpc("coach_refund_quota", { p_user: userId });
+      if (error) console.error(`coach-ai: no se pudo devolver el mensaje (código ${error.code ?? "?"})`);
+    },
     consumeQuota: async (limit) => {
       const { data, error } = await supabase.rpc("coach_consume_quota", { p_limit: limit });
       return !error && data === true;

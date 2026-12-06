@@ -589,6 +589,9 @@ isOneToOne: false
 "coach_consume_quota":
 { Args: { "p_limit": number }; Returns: boolean
                            },
+"coach_refund_quota":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
 "current_role_name":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["role_t"]
                            },

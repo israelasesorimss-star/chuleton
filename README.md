@@ -28,7 +28,7 @@ chuleton/
 │   └── src/strength.ts          1RM estimado, brecha de proteína, regla de tienda
 ├── packages/design-tokens/      Colores, tipografía, espaciado + verificador de contraste
 └── supabase/
-    ├── migrations/              0001_init (32 tablas, RLS, consentimiento) · 0002 fix RLS · 0003 estilo de vida · 0004 búsqueda sin acentos · 0005 check-in propuesto + cron · 0006 coach (límite diario, aplicar propuestas)
+    ├── migrations/              0001_init (32 tablas, RLS, consentimiento) · 0002 fix RLS · 0003 estilo de vida · 0004 búsqueda sin acentos · 0005 check-in propuesto + cron · 0006 coach (límite diario, aplicar propuestas) · 0007 reembolso del coach
     ├── seed.sql                 Ejercicios, alimentos, receta y productos de ejemplo
     ├── seed-dev-plan.sql        Plan semanal de prueba para un usuario local (solo desarrollo)
     ├── seed-dev-program.sql     Programa de entrenamiento de prueba (solo desarrollo)
@@ -41,9 +41,9 @@ chuleton/
 | Pieza | Estado |
 | --- | --- |
 | Motor de cálculo | 47 pruebas pasan; tipado estricto sin errores |
-| Base de datos | Migraciones 0001–0006 + seed corren en Postgres 16; 56 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in, coach) pasan |
+| Base de datos | Migraciones 0001–0007 + seed corren en Postgres 16; 58 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in, coach) pasan |
 | Tokens de diseño | 18 combinaciones de color cumplen contraste ≥ 4.5:1 |
-| Edge Functions | 4 funciones; `deno check` + 19 pruebas `deno test` (check-in y coach con respuestas simuladas); coach-ai con el SDK oficial de Anthropic. Falta probarlas con `supabase functions serve` y una llave real |
+| Edge Functions | 4 funciones; `deno check` + 20 pruebas `deno test` (check-in y coach con respuestas simuladas); coach-ai con el SDK oficial de Anthropic. Falta probarlas con `supabase functions serve` y una llave real |
 | App móvil | SDK 58; acceso, onboarding, Hoy, Entrenar, Progreso y Coach IA (chat con propuestas que el usuario aplica o rechaza); tipado + 68 pruebas de lógica + 43 de pantallas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
 
 ## Cómo arrancar (para el desarrollador)

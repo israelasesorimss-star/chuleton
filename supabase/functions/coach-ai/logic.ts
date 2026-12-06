@@ -93,6 +93,8 @@ export interface CoachDeps {
   getUserId(): Promise<string | null>;
   /** true = puede enviar; false = llegó al límite del día. */
   consumeQuota(limit: number): Promise<boolean>;
+  /** Devuelve el mensaje contado si el modelo falló (decisión del dueño; solo el servidor puede). */
+  refundQuota(userId: string): Promise<void>;
   dailyLimit: number;
   loadContext(userId: string): Promise<unknown>;
   loadConversation(conversationId: string): Promise<StoredMessage[] | null>;
@@ -169,6 +171,7 @@ export async function handleCoach(rawBody: unknown, deps: CoachDeps): Promise<Ht
 
   // 4) Respuestas del modelo
   if (result.kind === "error") {
+    await deps.refundQuota(userId); // un error nuestro o de Anthropic no cuenta para tu límite
     return fail(result.status === 429 ? 503 : 502, "El coach no está disponible en este momento. Intenta en unos minutos.");
   }
   const out: CoachOutput = result.kind === "refusal"
