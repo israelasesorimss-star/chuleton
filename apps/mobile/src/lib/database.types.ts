@@ -628,6 +628,9 @@ isOneToOne: false
 "pgp_armor_headers":
 { Args: { "": string }; Returns: Record<string, unknown>[]
                            },
+"record_offer_click":
+{ Args: { "p_offer": string,"p_recommendation"?: string }; Returns: string
+                           },
 "search_foods":
 { Args: { "max_rows"?: number,"q": string }; Returns: {
               "barcode": string | null,

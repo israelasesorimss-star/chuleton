@@ -4,7 +4,9 @@
 set -euo pipefail
 PGBIN=${PGBIN:-$(dirname "$(command -v initdb || echo /usr/lib/postgresql/16/bin/initdb)")}
 DIR=$(mktemp -d); PORT=5499
-"$PGBIN/initdb" -D "$DIR/data" -A trust -U postgres >/dev/null
+# UTF-8 como en Supabase: con locale "C", lower('Ú') no cambia y la búsqueda sin acentos falla.
+# En macOS usa PGTEST_LOCALE=en_US.UTF-8 si C.UTF-8 no existe.
+"$PGBIN/initdb" -D "$DIR/data" -A trust -U postgres -E UTF8 --locale="${PGTEST_LOCALE:-C.UTF-8}" >/dev/null
 "$PGBIN/pg_ctl" -D "$DIR/data" -o "-k $DIR -p $PORT -c listen_addresses=" -l "$DIR/log" start >/dev/null
 trap '"$PGBIN/pg_ctl" -D "$DIR/data" stop >/dev/null; rm -rf "$DIR"' EXIT
 sleep 1
