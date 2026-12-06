@@ -7,6 +7,8 @@
 //     y "Lo comí" (registro del plan en un toque)
 //  4) Botón para buscar y registrar otra comida
 //  5) Regla de la semana (meal_plans.rules)
+//  6) Recomendación de tienda: solo si store-recommendations dice "producto"
+//     (o el aviso de comida previo). Ver StoreNudge.
 // Estados: cargando · sin conexión · error · sin metas · sin plan.
 // Todas las cifras vienen de packages/core vía useToday().
 // ============================================================
@@ -22,6 +24,7 @@ import { useLogFood } from "../../src/features/hoy/use-log-food";
 import { GoalBar } from "../../src/features/hoy/GoalBar";
 import { RecipeCard } from "../../src/features/hoy/RecipeCard";
 import { MEAL_LABEL, shortTime } from "../../src/features/hoy/plan-helpers";
+import { StoreNudge } from "../../src/features/tienda/StoreNudge";
 
 export default function Hoy() {
   const { color, space } = useTheme();
@@ -48,6 +51,7 @@ export default function Hoy() {
       <CurrentMeal data={today.data} />
       <PrimaryButton label="Registrar otra comida" variant="secondary" onPress={() => router.push("/registrar-comida")} />
       {today.data.rule && <WeekRule text={today.data.rule} />}
+      <StoreNudge />
     </ScrollView>
   );
 }
