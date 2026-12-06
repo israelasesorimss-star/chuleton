@@ -575,6 +575,9 @@ isOneToOne: false
 "dearmor":
 { Args: { "": string }; Returns: string
                            },
+"f_unaccent":
+{ Args: { "": string }; Returns: string
+                           },
 "gen_random_uuid":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -598,7 +601,31 @@ isOneToOne: false
                            },
 "pgp_armor_headers":
 { Args: { "": string }; Returns: Record<string, unknown>[]
-                           }
+                           },
+"search_foods":
+{ Args: { "max_rows"?: number,"q": string }; Returns: {
+              "barcode": string | null,
+"brand": string | null,
+"carbs_g": number,
+"country": string,
+"created_at": string,
+"fat_g": number,
+"fiber_g": number | null,
+"id": string,
+"kcal": number,
+"name": string,
+"portion_desc": string,
+"portion_g": number | null,
+"protein_g": number,
+"smae_group": Database["public"]['Enums']["smae_group_t"],
+"verified": boolean
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "foods"
+        isOneToOne: false
+        isSetofReturn: true
+      } }
           }
           Enums: {
             "consent_t": "privacidad"|"datos_salud"|"marketing"|"terminos","goal_t": "perder_grasa"|"recomposicion"|"ganar_musculo"|"mantener","level_t": "principiante"|"intermedio"|"avanzado","log_method_t": "busqueda"|"foto"|"plan"|"codigo_barras","meal_t": "desayuno"|"comida"|"cena"|"colacion","offer_t": "afiliado"|"propio"|"vendedor","parq_t": "apto"|"precaucion"|"referir","role_t": "user"|"coach"|"admin","sex_t": "male"|"female","smae_group_t": "verduras"|"frutas"|"cereales_tuberculos"|"leguminosas"|"aoa_muy_bajo_grasa"|"aoa_bajo_grasa"|"aoa_moderado_grasa"|"aoa_alto_grasa"|"leche"|"aceites_grasas"|"azucares"|"libres"|"otros","source_t": "manual"|"bascula"|"health_kit"|"health_connect"|"coach","sub_st_t": "trial"|"active"|"grace"|"expired"|"cancelled","target_why_t": "inicial"|"ajuste_semanal"|"coach"|"manual","vendor_st_t": "pendiente"|"verificado"|"suspendido"
