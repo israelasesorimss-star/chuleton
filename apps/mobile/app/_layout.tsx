@@ -4,7 +4,7 @@
 // El guard decide qué pantallas EXISTEN según el estado:
 //   sin sesión                    → solo /acceso
 //   con sesión, perfil incompleto → /onboarding y /paywall (+ /perfil para poder salir)
-//   con sesión, perfil completo   → pestañas, /registrar-comida, /sesion/[id], /squash, /registrar-medida, /producto/[id], /ejercicio-3d/[modelo] (+ /perfil, /licencias)
+//   con sesión, perfil completo   → pestañas, /registrar-comida, /sesion/[id], /squash, /registrar-medida, /producto/[id], /kit/[id], /ejercicio-3d/[modelo] (+ /perfil, /licencias)
 // Usa Stack.Protected de Expo Router: si el usuario está en una
 // pantalla que deja de estar permitida, lo redirige solo.
 // ============================================================
@@ -66,6 +66,7 @@ function RootNavigator() {
         <Stack.Screen name="squash" options={{ presentation: "modal" }} />
         <Stack.Screen name="registrar-medida" options={{ presentation: "modal" }} />
         <Stack.Screen name="producto/[id]" />
+        <Stack.Screen name="kit/[id]" />
         <Stack.Screen name="ejercicio-3d/[modelo]" options={{ presentation: "modal" }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>

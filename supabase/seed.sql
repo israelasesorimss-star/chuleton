@@ -71,3 +71,18 @@ with p as (
 )
 insert into public.product_offers (product_id, kind, url, price_mxn, sponsored)
 select p.id, 'afiliado', 'https://example.com/afiliado/' || replace(lower(p.name), ' ', '-'), null, false from p;
+
+-- Kits (migración 0010). EJEMPLO con productos del seed: el contenido real
+-- de cada kit lo define el dueño. Sin precio de paquete: cada producto se
+-- compra por separado con su propio link externo.
+with k as (
+  insert into public.kits (slug, name, description, position) values
+   ('inicio', 'Kit para empezar (ejemplo)', '[VALIDAR NUTRIÓLOGO] Kit de ejemplo del seed; su contenido real está pendiente.', 1)
+  returning id
+)
+insert into public.kit_items (kit_id, product_id, position, note)
+select k.id, p.id, x.pos, x.note
+from k
+join (values ('Báscula de cocina digital', 1, '[VALIDAR NUTRIÓLOGO]'),
+             ('Proteína de suero 1 kg',    2, '[VALIDAR NUTRIÓLOGO]')) as x(name, pos, note) on true
+join public.products p on p.name = x.name;

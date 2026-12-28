@@ -4,7 +4,8 @@
 // - "Patrocinado" en cada oferta patrocinada o de vendedor externo.
 // - Precio solo si existe en la base (nunca inventado).
 // - "Comprar" abre el link FUERA de la app y registra el clic
-//   (con el id de la recomendación si se llegó desde "Para ti").
+//   (con el id de la recomendación si se llegó desde "Para ti", o del
+//   kit si se llegó desde un kit).
 // Estados: cargando · sin conexión · error · no encontrado.
 // ============================================================
 import { Pressable, ScrollView, Text, View } from "react-native";
@@ -20,7 +21,7 @@ import { useOpenOffer } from "../../src/features/tienda/use-open-offer";
 
 export default function ProductDetail() {
   const { color, font, space, radius, touch } = useTheme();
-  const { id, rec } = useLocalSearchParams<{ id: string; rec?: string }>();
+  const { id, rec, kit } = useLocalSearchParams<{ id: string; rec?: string; kit?: string }>();
   const product = useProduct(id);
   const offer = useOpenOffer();
 
@@ -59,7 +60,7 @@ export default function ProductDetail() {
               <Text style={{ color: color.text, fontSize: font.size.md }}>{price ?? "Precio en la tienda del vendedor"}</Text>
               {isSponsored(o) && <SponsoredTag />}
             </View>
-            <PrimaryButton label="Comprar en tienda externa" onPress={() => offer.open({ offerId: o.id, url: o.url, recommendationId: rec || null })} />
+            <PrimaryButton label="Comprar en tienda externa" onPress={() => offer.open({ offerId: o.id, url: o.url, recommendationId: rec || null, kitId: kit || undefined })} />
           </View>
         );
       })}

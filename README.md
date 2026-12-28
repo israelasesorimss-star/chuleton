@@ -41,10 +41,10 @@ chuleton/
 | Pieza | Estado |
 | --- | --- |
 | Motor de cálculo | 47 pruebas pasan; tipado estricto sin errores |
-| Base de datos | Migraciones 0001–0009 + seed corren en Postgres 16 (UTF-8); 66 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in, coach, tienda, ejercicios 3D) pasan |
+| Base de datos | Migraciones 0001–0010 + seed corren en Postgres 16 (UTF-8); 72 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in, coach, ejercicios 3D, kits, tienda) pasan |
 | Tokens de diseño | 18 combinaciones de color cumplen contraste ≥ 4.5:1 |
 | Edge Functions | 4 funciones; `deno check` + 24 pruebas `deno test` (check-in, coach y recomendaciones de tienda con respuestas simuladas); coach-ai con el SDK oficial de Anthropic. Falta probarlas con `supabase functions serve` y una llave real |
-| App móvil | SDK 58; acceso, onboarding, Hoy, Entrenar, Progreso, Coach IA (chat con propuestas que el usuario aplica o rechaza), Tienda (afiliados, compra siempre fuera de la app) y ejercicios en 3D (WebView); tipado + 78 pruebas de lógica + 61 de pantallas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
+| App móvil | SDK 58; acceso, onboarding, Hoy, Entrenar, Progreso, Coach IA (chat con propuestas que el usuario aplica o rechaza), Tienda (afiliados y kits, compra siempre fuera de la app) y ejercicios en 3D (WebView); tipado + 80 pruebas de lógica + 66 de pantallas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
 
 ## Cómo arrancar (para el desarrollador)
 
@@ -107,5 +107,5 @@ y volver a preparar y subir. Más detalle en `apps/mobile/player/README.md`.
 - Integrar HealthKit / Health Connect (módulos nativos) y RevenueCat.
 - Pagos de productos físicos SIEMPRE fuera de la compra in-app (Apple 3.1.3(e)).
 - Tienda: reemplazar las URLs `example.com` del seed por los links de afiliado reales; aviso de enlaces de afiliado
-  [TEXTO LEGAL PENDIENTE]; definir kits (D-37); revisar con abogado/COFEPRIS la descripción de la creatina del seed
+  [TEXTO LEGAL PENDIENTE]; definir el contenido real de los kits (D-39, el seed trae uno de ejemplo); revisar con abogado/COFEPRIS la descripción de la creatina del seed
   ("Apoya el rendimiento…"), que es una declaración de beneficio.

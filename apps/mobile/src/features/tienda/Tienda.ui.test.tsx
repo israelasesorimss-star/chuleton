@@ -5,24 +5,29 @@
 //  - el clic se registra (record_offer_click vía useRecordClick)
 //  - "Patrocinado" visible; sin precio si price_mxn es null
 //  - en Hoy, la tarjeta aparece SOLO con "producto"
+//  - kits: sección en la Tienda y pantalla del kit (clic registrado como del kit)
 // Los hooks de datos se sustituyen: aquí se prueba lo que ve y hace el usuario.
 // ============================================================
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Linking } from "react-native";
-import type { Product, StoreRecommendation } from "./use-store";
+import type { Kit, Product, StoreRecommendation } from "./use-store";
 
 const mockClick = jest.fn();
 const mockMarkFood = jest.fn(() => Promise.resolve());
 let mockCatalog: { isPending: boolean; isError: boolean; error: unknown; data?: Product[]; isRefetching: boolean; refetch: jest.Mock };
 let mockProduct: { isPending: boolean; isError: boolean; error: unknown; data?: Product | null; refetch: jest.Mock };
 let mockRec: { data?: StoreRecommendation; refetch: jest.Mock; markFoodShown: typeof mockMarkFood };
-let mockParams: { id: string; rec?: string };
+let mockKits: { isPending: boolean; isError: boolean; error: unknown; data?: Kit[]; refetch: jest.Mock };
+let mockKit: { isPending: boolean; isError: boolean; error: unknown; data?: Kit | null; refetch: jest.Mock };
+let mockParams: { id: string; rec?: string; kit?: string };
 
 jest.mock("./use-store", () => ({
   useCatalog: () => mockCatalog,
   useProduct: () => mockProduct,
   useStoreRecommendation: () => mockRec,
+  useKits: () => mockKits,
+  useKit: () => mockKit,
   useRecordClick: () => ({ mutate: mockClick }),
 }));
 jest.mock("expo-router", () => ({ router: { push: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => mockParams }));
@@ -30,6 +35,7 @@ jest.mock("expo-router", () => ({ router: { push: jest.fn(), back: jest.fn() }, 
 import Tienda from "../../../app/(tabs)/tienda";
 import ProductDetail from "../../../app/producto/[id]";
 import { StoreNudge } from "./StoreNudge";
+import KitDetail from "../../../app/kit/[id]";
 
 const LEGEND = "Este producto no es un medicamento";
 const creatina: Product = {
@@ -47,6 +53,11 @@ const recItem = {
   product: { id: "p2", name: "Proteína de suero 1 kg", category: "proteina", sanitary_legends: [LEGEND] },
 };
 
+const kitInicio: Kit = {
+  id: "k1", slug: "inicio", name: "Kit para empezar (ejemplo)", description: "[VALIDAR NUTRIÓLOGO] Kit de ejemplo",
+  items: [{ note: "[VALIDAR NUTRIÓLOGO]", product: creatina }, { note: null, product: proteina }],
+};
+
 let openURL: jest.SpiedFunction<typeof Linking.openURL>;
 beforeEach(() => {
   mockClick.mockClear();
@@ -57,6 +68,8 @@ beforeEach(() => {
   mockCatalog = { isPending: false, isError: false, error: null, data: [creatina, proteina], isRefetching: false, refetch: jest.fn() };
   mockProduct = { isPending: false, isError: false, error: null, data: creatina, refetch: jest.fn() };
   mockRec = { data: { action: "nada", items: [] }, refetch: jest.fn(), markFoodShown: mockMarkFood };
+  mockKits = { isPending: false, isError: false, error: null, data: [kitInicio], refetch: jest.fn() };
+  mockKit = { isPending: false, isError: false, error: null, data: kitInicio, refetch: jest.fn() };
   mockParams = { id: "p1" };
 });
 
@@ -73,7 +86,9 @@ describe("Pestaña Tienda", () => {
     expect(screen.getByText("$549 MXN")).toBeTruthy();
     expect(screen.queryAllByText(/MXN/)).toHaveLength(1);
     expect(screen.getAllByText(LEGEND).length).toBeGreaterThan(0);
-    expect(screen.getByText(/\[DATO PENDIENTE\]/)).toBeTruthy(); // kits
+    expect(screen.getByRole("header", { name: "Kits" })).toBeTruthy(); // kits (antes [DATO PENDIENTE], D-39)
+    expect(screen.getByText("Kit para empezar (ejemplo)")).toBeTruthy();
+    expect(screen.getByText("2 productos ›")).toBeTruthy();
     expect(screen.getByText(/\[TEXTO LEGAL PENDIENTE\]/)).toBeTruthy();
     expect(screen.queryByText("Para ti")).toBeNull(); // la función no dijo "producto"
   });
@@ -100,6 +115,56 @@ describe("Pestaña Tienda", () => {
     mockCatalog = { ...mockCatalog, isError: false, error: null, data: [] };
     await render(<Tienda />);
     expect(screen.getByText("Todavía no hay productos en la tienda.")).toBeTruthy();
+  });
+});
+
+describe("Kits", () => {
+  it("la tarjeta del kit abre su pantalla; sin kits no aparece la sección", async () => {
+    await render(<Tienda />);
+    await fireEvent.press(screen.getByText("Kit para empezar (ejemplo)"));
+    const { router } = jest.requireMock<{ router: { push: jest.Mock } }>("expo-router");
+    expect(router.push).toHaveBeenCalledWith({ pathname: "/kit/[id]", params: { id: "k1" } });
+    mockKits = { ...mockKits, data: [] };
+    await render(<Tienda />);
+    expect(screen.queryByRole("header", { name: "Kits" })).toBeNull();
+  });
+
+  it("si los kits fallan, la Tienda sigue y ofrece reintentar", async () => {
+    mockKits = { ...mockKits, isError: true, error: new Error("x"), data: undefined };
+    await render(<Tienda />);
+    expect(screen.getByText("Creatina monohidratada 300 g")).toBeTruthy();
+    await fireEvent.press(screen.getByText("Reintentar"));
+    expect(mockKits.refetch).toHaveBeenCalled();
+  });
+
+  it("pantalla del kit: productos con leyenda, patrocinado, sin precio de kit y compra registrada como del kit", async () => {
+    mockParams = { id: "k1" };
+    await render(<KitDetail />);
+    expect(screen.getByText("Creatina monohidratada 300 g")).toBeTruthy();
+    expect(screen.getByText("Proteína de suero 1 kg")).toBeTruthy();
+    expect(screen.getAllByText(LEGEND)).toHaveLength(2);
+    expect(screen.getByText("Patrocinado")).toBeTruthy(); // la de vendedor
+    expect(screen.queryAllByText(/MXN/)).toHaveLength(1); // solo el precio que existe en la base
+    expect(screen.getByText(/Cada producto se compra por separado/)).toBeTruthy();
+    await fireEvent.press(screen.getAllByText("Ver en tienda ↗")[1]);
+    expect(openURL).toHaveBeenCalledWith("https://example.com/vendedor/proteina");
+    expect(mockClick).toHaveBeenCalledWith({ offerId: "o2", recommendationId: undefined, kitId: "k1" });
+  });
+
+  it("desde el kit, la ficha del producto registra el clic como del kit", async () => {
+    mockParams = { id: "p1", kit: "k1" };
+    await render(<ProductDetail />);
+    await fireEvent.press(screen.getByText("Comprar en tienda externa"));
+    expect(mockClick).toHaveBeenCalledWith({ offerId: "o1", recommendationId: null, kitId: "k1" });
+  });
+
+  it("estados del kit: no encontrado y sin conexión", async () => {
+    mockKit = { ...mockKit, data: null };
+    await render(<KitDetail />);
+    expect(screen.getByText("Este kit ya no está disponible.")).toBeTruthy();
+    mockKit = { ...mockKit, isError: true, error: new TypeError("Network request failed"), data: undefined };
+    await render(<KitDetail />);
+    expect(screen.getByText(/Sin conexión/)).toBeTruthy();
   });
 });
 

@@ -14,11 +14,11 @@ export function useOpenOffer() {
   const click = useRecordClick();
   const [failed, setFailed] = useState(false);
 
-  async function open(offer: { offerId: string; url: string; recommendationId?: string | null }) {
+  async function open(offer: { offerId: string; url: string; recommendationId?: string | null; kitId?: string | null }) {
     setFailed(false);
     const url = safeExternalUrl(offer.url);
     if (!url) { setFailed(true); return; }
-    click.mutate({ offerId: offer.offerId, recommendationId: offer.recommendationId });
+    click.mutate({ offerId: offer.offerId, recommendationId: offer.recommendationId, kitId: offer.kitId });
     try {
       await Linking.openURL(url); // abre el navegador / app de la tienda externa
     } catch {
