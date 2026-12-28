@@ -4,11 +4,12 @@
 // El guard decide qué pantallas EXISTEN según el estado:
 //   sin sesión                    → solo /acceso
 //   con sesión, perfil incompleto → /onboarding y /paywall (+ /perfil para poder salir)
-//   con sesión, perfil completo   → pestañas, /registrar-comida, /sesion/[id], /squash, /registrar-medida, /producto/[id], /kit/[id], /ejercicio-3d/[modelo] (+ /perfil, /licencias, /salud, /suscripcion)
+//   con sesión, perfil completo   → pestañas, /registrar-comida, /sesion/[id], /squash, /registrar-medida, /producto/[id], /kit/[id], /ejercicio-3d/[modelo] (+ /perfil, /licencias, /salud, /suscripcion, /borrar-cuenta)
 // Usa Stack.Protected de Expo Router: si el usuario está en una
 // pantalla que deja de estar permitida, lo redirige solo.
 // ============================================================
-import { Stack } from "expo-router";
+import { useEffect } from "react";
+import { Stack, usePathname } from "expo-router";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useTheme } from "../src/theme";
 import { queryClient } from "../src/lib/query-client";
@@ -16,8 +17,12 @@ import { isNetworkError } from "../src/lib/network";
 import { ScreenState } from "../src/components/ScreenState";
 import { useAuthListener, useSessionReady, useSessionValue } from "../src/features/auth/use-session";
 import { useProfileStatus } from "../src/features/auth/use-profile-status";
+import { initTelemetry, trackScreen, wrapRoot } from "../src/lib/telemetry";
 
-export default function RootLayout() {
+// Errores y uso SIN datos de salud (D-42). Sin llaves en .env no manda nada.
+initTelemetry();
+
+function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <RootNavigator />
@@ -25,8 +30,12 @@ export default function RootLayout() {
   );
 }
 
+export default wrapRoot(RootLayout);
+
 function RootNavigator() {
   const { color } = useTheme();
+  const pathname = usePathname();
+  useEffect(() => { trackScreen(pathname); }, [pathname]); // pantalla vista, sin ids
   useAuthListener(); // escucha login / logout durante toda la vida de la app
   const ready = useSessionReady();
   const session = useSessionValue();
@@ -74,6 +83,7 @@ function RootNavigator() {
         <Stack.Screen name="licencias" />
         <Stack.Screen name="salud" />
         <Stack.Screen name="suscripcion" />
+        <Stack.Screen name="borrar-cuenta" />
       </Stack.Protected>
     </Stack>
   );

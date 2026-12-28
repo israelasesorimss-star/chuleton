@@ -315,14 +315,14 @@ isOneToOne: false
                   ]
                 },"messages": {
                   Row: {
-                    "attachment_path": string | null,"body": string,"created_at": string,"id": string,"sender_id": string,"thread_user": string
+                    "attachment_path": string | null,"body": string,"created_at": string,"id": string,"sender_id": string | null,"thread_user": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attachment_path"?: string | null,"body": string,"created_at"?: string,"id"?: string,"sender_id": string,"thread_user": string
+                    "attachment_path"?: string | null,"body": string,"created_at"?: string,"id"?: string,"sender_id"?: string | null,"thread_user": string
                   }
                   Update: {
-                    "attachment_path"?: string | null,"body"?: string,"created_at"?: string,"id"?: string,"sender_id"?: string,"thread_user"?: string
+                    "attachment_path"?: string | null,"body"?: string,"created_at"?: string,"id"?: string,"sender_id"?: string | null,"thread_user"?: string
                   }
                   Relationships: [
                     
@@ -654,6 +654,9 @@ isOneToOne: false
                            },
 "decide_checkin":
 { Args: { "p_accept": boolean,"p_checkin": string }; Returns: string
+                           },
+"export_my_data":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "f_unaccent":
 { Args: { "": string }; Returns: string

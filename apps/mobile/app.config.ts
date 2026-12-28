@@ -18,5 +18,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     console.warn("[app.config] Falta EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME: Google Sign-In no se configurará en iOS.");
   }
 
+  // Sentry: subir mapas de código en los builds de EAS (para leer los errores).
+  // Solo si hay organización y proyecto; el token va como secreto de EAS (SENTRY_AUTH_TOKEN).
+  const sentryOrg = process.env.SENTRY_ORG;
+  const sentryProject = process.env.SENTRY_PROJECT;
+  if (sentryOrg && sentryProject) plugins.push(["@sentry/react-native", { organization: sentryOrg, project: sentryProject }]);
+
   return { ...config, name: config.name ?? "CHULETÓN", slug: config.slug ?? "chuleton", plugins };
 };
