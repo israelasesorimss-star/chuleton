@@ -26,6 +26,7 @@ export interface PlannedExercise {
   pattern: string;
   cues: string | null;
   videoUrl: string | null;
+  model3d: string | null; // id en el catálogo 3D (migración 0009); null = sin animación
   sets: number;
   repsMin: number;
   repsMax: number;
@@ -60,7 +61,7 @@ export async function fetchWeek(userId: string, now: Date = new Date()): Promise
 
   const [programRes, squashRes] = await Promise.all([
     supabase.from("programs")
-      .select("id, name, program_sessions(id, weekday, focus, is_high_intensity, session_exercises(id, position, sets, reps_min, reps_max, target_rpe, rest_sec, exercises(id, name, pattern, cues, video_url)))")
+      .select("id, name, program_sessions(id, weekday, focus, is_high_intensity, session_exercises(id, position, sets, reps_min, reps_max, target_rpe, rest_sec, exercises(id, name, pattern, cues, video_url, model_3d)))")
       .eq("user_id", userId).eq("active", true)
       .order("starts_on", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("sport_sessions").select("id").eq("user_id", userId).eq("sport", "squash").eq("played_on", addDays(today, -1)).limit(1),
@@ -78,7 +79,7 @@ export async function fetchWeek(userId: string, now: Date = new Date()): Promise
         .sort((a, b) => a.position - b.position)
         .flatMap((se) => (se.exercises ? [{
           id: se.id, exerciseId: se.exercises.id, name: se.exercises.name, pattern: se.exercises.pattern,
-          cues: se.exercises.cues, videoUrl: se.exercises.video_url, sets: se.sets, repsMin: se.reps_min, repsMax: se.reps_max,
+          cues: se.exercises.cues, videoUrl: se.exercises.video_url, model3d: se.exercises.model_3d, sets: se.sets, repsMin: se.reps_min, repsMax: se.reps_max,
           targetRpe: se.target_rpe, restSec: se.rest_sec,
         }] : [])),
     }))

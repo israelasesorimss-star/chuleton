@@ -16,6 +16,23 @@ insert into public.exercises (name, pattern, equipment, muscles, level, cues) va
  ('Battle rope ondas',        'metabolico', '{cuerda}',                '{hombro,core}', 'principiante', '20 s trabajo / 40 s descanso'),
  ('Plancha',                  'core',       '{}',                      '{core}', 'principiante', 'Glúteo apretado, sin hundir cadera');
 
+-- Animación 3D de cada ejercicio (catálogo talktofit-3d-exercises, migración 0009).
+-- scripts/ejercicios-3d/preparar.mjs lee ESTA lista para saber qué archivos subir.
+update public.exercises e set model_3d = m.model_3d
+from (values
+  ('Sentadilla goblet',         'dumbbell-goblet-squat'),
+  ('Peso muerto rumano',        'barbell-romanian-deadlift'),
+  ('Zancada caminando',         'dumbbell-walking-lunges'),
+  ('Press de banca mancuernas', 'dumbbell-bench-press'),
+  ('Remo con mancuerna',        'dumbbell-row-unilateral'),
+  ('Dominada asistida',         'band-assisted-pull-up'),
+  ('Swing con kettlebell',      'kettlebell-swing'),
+  ('Paseo del granjero',        'dumbbell-farmer-carry'),
+  ('Battle rope ondas',         'battle-ropes'),
+  ('Plancha',                   'front-plank-on-elbows')
+) as m(name, model_3d)
+where e.name = m.name;
+
 -- Alimentos (porciones en CRUDO; valores aproximados de referencia)
 insert into public.foods (name, smae_group, portion_desc, portion_g, kcal, protein_g, carbs_g, fat_g, verified) values
  ('Pechuga de pollo sin piel',   'aoa_muy_bajo_grasa', '100 g crudo', 100, 110, 23.0, 0, 1.5, false),

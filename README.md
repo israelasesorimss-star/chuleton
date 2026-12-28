@@ -41,10 +41,10 @@ chuleton/
 | Pieza | Estado |
 | --- | --- |
 | Motor de cálculo | 47 pruebas pasan; tipado estricto sin errores |
-| Base de datos | Migraciones 0001–0008 + seed corren en Postgres 16 (UTF-8); 63 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in, coach, tienda) pasan |
+| Base de datos | Migraciones 0001–0009 + seed corren en Postgres 16 (UTF-8); 66 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in, coach, tienda, ejercicios 3D) pasan |
 | Tokens de diseño | 18 combinaciones de color cumplen contraste ≥ 4.5:1 |
 | Edge Functions | 4 funciones; `deno check` + 24 pruebas `deno test` (check-in, coach y recomendaciones de tienda con respuestas simuladas); coach-ai con el SDK oficial de Anthropic. Falta probarlas con `supabase functions serve` y una llave real |
-| App móvil | SDK 58; acceso, onboarding, Hoy, Entrenar, Progreso, Coach IA (chat con propuestas que el usuario aplica o rechaza) y Tienda (afiliados, compra siempre fuera de la app); tipado + 73 pruebas de lógica + 53 de pantallas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
+| App móvil | SDK 58; acceso, onboarding, Hoy, Entrenar, Progreso, Coach IA (chat con propuestas que el usuario aplica o rechaza), Tienda (afiliados, compra siempre fuera de la app) y ejercicios en 3D (WebView); tipado + 78 pruebas de lógica + 61 de pantallas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
 
 ## Cómo arrancar (para el desarrollador)
 
@@ -71,9 +71,37 @@ chuleton/
    `select vault.create_secret('TU_SERVICE_ROLE_KEY', 'service_role_key');`
    Revisar con `select * from cron.job;` (debe aparecer `checkin-weekly-lunes-6am-mx`).
 
+## Ejercicios en 3D (talktofit-3d-exercises)
+
+La sesión en vivo muestra "Ver cómo se hace (3D)" en los ejercicios con `exercises.model_3d`. El reproductor va
+dentro de la app; los datos (~11 MB para los 10 ejercicios del seed) viven en el bucket público `ejercicios-3d`
+(migración 0009). Para subirlos (una vez, y cada vez que cambie la lista `model_3d` de `supabase/seed.sql`):
+
+```bash
+git clone https://github.com/cihataykas/talktofit-3d-exercises.git /tmp/talktofit
+```
+
+```bash
+git -C /tmp/talktofit checkout f28f0b3bc43bdb826dd366a48aceba1b00261d20
+```
+
+```bash
+node scripts/ejercicios-3d/preparar.mjs --upstream /tmp/talktofit --out /tmp/ejercicios-3d
+```
+
+```bash
+supabase storage cp -r /tmp/ejercicios-3d ss:///ejercicios-3d --remote --jobs 4
+```
+
+(La subida usa tu sesión del CLI de Supabase: nunca pongas la llave de servicio en el repo. Revisa la ruta destino
+con `supabase storage cp --help` si tu versión del CLI difiere.) Para agregar un ejercicio: su id del catálogo de
+talktofit en la lista `model_3d` del seed, las traducciones que falten en `scripts/ejercicios-3d/traducciones.json`,
+y volver a preparar y subir. Más detalle en `apps/mobile/player/README.md`.
+
 ## Antes de producción
 
 - Reemplazar alimentos y recetas de ejemplo por la base validada por nutriólogo(a).
+- Ejercicios 3D: que un entrenador revise las animaciones, los errores de técnica y su traducción ([VALIDAR ENTRENADOR]).
 - Licencia de uso del PAR-Q+.
 - Aviso de privacidad, términos y textos de consentimiento revisados por abogado.
 - Integrar HealthKit / Health Connect (módulos nativos) y RevenueCat.

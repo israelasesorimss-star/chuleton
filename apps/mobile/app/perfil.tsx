@@ -49,6 +49,12 @@ export default function Perfil() {
         <Text style={{ color: color.textMuted, fontSize: font.size.sm, marginTop: space[1] }}>Acceso con {provider}</Text>
       </View>
 
+      {/* Licencias de terceros (contenido 3D): la de gym3d exige mostrarse en la app */}
+      <Pressable accessibilityRole="button" onPress={() => router.push("/licencias")}
+        style={{ minHeight: touch.minTarget, justifyContent: "center", marginTop: space[4], alignSelf: "flex-start" }}>
+        <Text style={{ color: color.accent, fontSize: font.size.md }}>Licencias</Text>
+      </Pressable>
+
       <Pressable
         accessibilityRole="button"
         disabled={busy}

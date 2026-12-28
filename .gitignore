@@ -7,3 +7,6 @@ expo-env.d.ts
 # Carpetas nativas generadas por `expo prebuild` / `expo run:*` (se regeneran desde app.json)
 apps/mobile/ios/
 apps/mobile/android/
+
+# Caché local del CLI de Supabase
+supabase/.temp/
