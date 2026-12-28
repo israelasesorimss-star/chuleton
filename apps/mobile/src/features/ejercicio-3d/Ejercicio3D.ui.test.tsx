@@ -36,6 +36,8 @@ jest.mock("./use-3d", () => ({
   useBodySex: () => mockSex,
 }));
 jest.mock("../auth/use-session", () => ({ useSessionValue: () => ({ user: { id: "u1" } }) }));
+// La pantalla está dentro de PremiumGate (Etapa 9); en pruebas sin llaves no bloquea, pero importa Supabase
+jest.mock("../../lib/supabase", () => ({ supabase: {} }));
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({ router: { push: (...a: unknown[]) => mockPush(...a), back: jest.fn() }, useLocalSearchParams: () => mockParams }));
 

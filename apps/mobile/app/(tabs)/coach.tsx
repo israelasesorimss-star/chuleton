@@ -16,10 +16,20 @@ import { ScreenState } from "../../src/components/ScreenState";
 import { PrimaryButton } from "../../src/components/PrimaryButton";
 import { ProposalSheet } from "../../src/features/coach/ProposalSheet";
 import { CoachError, useConversation, useDecideProposal, useSendMessage, type ChatMessage } from "../../src/features/coach/use-coach";
+import { PremiumGate } from "../../src/features/suscripcion/PremiumGate";
 
 const MAX_CHARS = 2000; // igual que el servidor (coach-ai/logic.ts)
 
+// Premium (D-41): sin suscripción se muestra PremiumGate en lugar de la pantalla
 export default function Coach() {
+  return (
+    <PremiumGate feature="El coach IA">
+      <CoachScreen />
+    </PremiumGate>
+  );
+}
+
+function CoachScreen() {
   const { color, font, space, radius, touch } = useTheme();
   const conversation = useConversation();
   const send = useSendMessage();

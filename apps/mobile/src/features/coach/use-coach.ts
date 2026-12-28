@@ -72,7 +72,7 @@ export function useConversation() {
 
 /** Error con el texto listo para mostrar. */
 export class CoachError extends Error {
-  constructor(public kind: "offline" | "limit" | "error", message: string) {
+  constructor(public kind: "offline" | "limit" | "premium" | "error", message: string) {
     super(message);
   }
 }
@@ -85,7 +85,7 @@ async function toCoachError(error: unknown): Promise<CoachError> {
     const res = error.context as Response;
     const body = await res.json().catch(() => null);
     const msg = body && typeof body.error === "string" ? body.error : "El coach no está disponible. Intenta más tarde.";
-    return new CoachError(res.status === 429 ? "limit" : "error", msg);
+    return new CoachError(res.status === 429 ? "limit" : res.status === 402 ? "premium" : "error", msg);
   }
   return new CoachError("error", "El coach no está disponible. Intenta más tarde.");
 }

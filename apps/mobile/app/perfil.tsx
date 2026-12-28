@@ -10,6 +10,7 @@ import { router } from "expo-router";
 import { useTheme } from "../src/theme";
 import { useSessionValue } from "../src/features/auth/use-session";
 import { signOut } from "../src/features/auth/sign-in";
+import { logOutPurchases } from "../src/features/suscripcion/purchases";
 import { ScreenState } from "../src/components/ScreenState";
 
 export default function Perfil() {
@@ -26,6 +27,7 @@ export default function Perfil() {
 
   async function onSignOut() {
     setBusy(true);
+    await logOutPurchases(); // las compras del siguiente usuario no se mezclan con las tuyas
     await signOut(); // el guard manda a /acceso al cambiar la sesión
     setBusy(false);
   }
@@ -48,6 +50,12 @@ export default function Perfil() {
         <Text style={{ color: color.text, fontSize: font.size.md, marginTop: space[2] }}>{email}</Text>
         <Text style={{ color: color.textMuted, fontSize: font.size.sm, marginTop: space[1] }}>Acceso con {provider}</Text>
       </View>
+
+      {/* Suscripción: planes, estado y administrar (D-41) */}
+      <Pressable accessibilityRole="button" onPress={() => router.push("/suscripcion")}
+        style={{ minHeight: touch.minTarget, justifyContent: "center", marginTop: space[4], alignSelf: "flex-start" }}>
+        <Text style={{ color: color.accent, fontSize: font.size.md }}>Suscripción</Text>
+      </Pressable>
 
       {/* Datos del reloj (HealthKit / Health Connect): permiso explícito en su pantalla */}
       <Pressable accessibilityRole="button" onPress={() => router.push("/salud")}

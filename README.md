@@ -41,10 +41,10 @@ chuleton/
 | Pieza | Estado |
 | --- | --- |
 | Motor de cálculo | 47 pruebas pasan; tipado estricto sin errores |
-| Base de datos | Migraciones 0001–0011 + seed corren en Postgres 16 (UTF-8); 78 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in, coach, datos del reloj, ejercicios 3D, kits, tienda) pasan |
+| Base de datos | Migraciones 0001–0012 + seed corren en Postgres 16 (UTF-8); 85 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in, coach, suscripciones, datos del reloj, ejercicios 3D, kits, tienda) pasan |
 | Tokens de diseño | 18 combinaciones de color cumplen contraste ≥ 4.5:1 |
-| Edge Functions | 4 funciones; `deno check` + 24 pruebas `deno test` (check-in, coach y recomendaciones de tienda con respuestas simuladas); coach-ai con el SDK oficial de Anthropic. Falta probarlas con `supabase functions serve` y una llave real |
-| App móvil | SDK 58; acceso, onboarding, Hoy, Entrenar, Progreso, Coach IA (chat con propuestas que el usuario aplica o rechaza), Tienda (afiliados y kits, compra siempre fuera de la app) ejercicios en 3D (WebView) y datos del reloj (HealthKit / Health Connect, solo lectura); tipado + 87 pruebas de lógica + 77 de pantallas; bundle iOS/Android arma. Falta probar en teléfono real con Supabase real (los datos del reloj necesitan development build) |
+| Edge Functions | 5 funciones (incluye el webhook de RevenueCat); `deno check` + 37 pruebas `deno test` (check-in, coach, webhook de RevenueCat y recomendaciones de tienda con respuestas simuladas); coach-ai con el SDK oficial de Anthropic. Falta probarlas con `supabase functions serve` y una llave real |
+| App móvil | SDK 58; acceso, onboarding, Hoy, Entrenar, Progreso, Coach IA (chat con propuestas que el usuario aplica o rechaza), Tienda (afiliados y kits, compra siempre fuera de la app) ejercicios en 3D (WebView) y datos del reloj (HealthKit / Health Connect, solo lectura) y suscripción (paywall con RevenueCat, Premium = Coach IA y Entrenar); tipado + 92 pruebas de lógica + 89 de pantallas; bundle iOS/Android arma. Falta probar en teléfono real con Supabase real (los datos del reloj necesitan development build) |
 
 ## Cómo arrancar (para el desarrollador)
 
@@ -118,13 +118,42 @@ cd apps/mobile && npx eas build --profile preview --platform ios
 Health Connect instalado y Samsung Health configurado para compartir con Health Connect.) Prueba de aceptación:
 conectar, negar permisos, volver a conectar, revisar que los pasos aparezcan en Hoy y el peso en Progreso.
 
+## Suscripción (RevenueCat)
+
+Plan gratis real + **Premium** (Coach IA y Entrenar), D-41. Precios y prueba gratis los defines **en la tienda**; la app
+solo muestra lo que la tienda manda. Para activarlo:
+
+1. App Store Connect y Play Console: crea las suscripciones mensual y anual (con su prueba gratis como oferta
+   introductoria).
+2. RevenueCat: proyecto con las dos apps, entitlement con identificador `premium`, y una *offering* "current" con los
+   paquetes mensual y anual. Pon las llaves públicas en `apps/mobile/.env` (`EXPO_PUBLIC_REVENUECAT_IOS_KEY`,
+   `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`) y en las variables de EAS.
+3. Secretos del servidor (valor de Authorization: uno largo al azar; llave secreta **v2**):
+
+```bash
+supabase secrets set REVENUECAT_WEBHOOK_SECRET=... REVENUECAT_PROJECT_ID=proj... REVENUECAT_SECRET_API_KEY=sk_...
+```
+
+```bash
+supabase functions deploy revenuecat-webhook --no-verify-jwt
+```
+
+4. RevenueCat → Integrations → Webhooks: URL `https://TU-PROYECTO.supabase.co/functions/v1/revenuecat-webhook` y el
+   mismo valor de Authorization. Manda el evento de prueba (debe responder 200).
+5. Prueba de aceptación en sandbox: comprar activa Premium, la fila aparece en `subscriptions`, "Restaurar compras"
+   funciona en un teléfono nuevo, y al vencer se bloquean Coach y Entrenar.
+
+En desarrollo **sin** llaves de RevenueCat la app no bloquea pantallas (para poder probarla), pero `coach-ai` sí exige
+suscripción: para probar el coach, inserta una fila en `subscriptions` desde el SQL editor.
+
 ## Antes de producción
 
 - Reemplazar alimentos y recetas de ejemplo por la base validada por nutriólogo(a).
 - Ejercicios 3D: que un entrenador revise las animaciones, los errores de técnica y su traducción ([VALIDAR ENTRENADOR]).
 - Licencia de uso del PAR-Q+.
 - Aviso de privacidad, términos y textos de consentimiento revisados por abogado.
-- Probar los datos del reloj en iPhone y en Android con Galaxy Watch (ver "Datos del reloj"); integrar RevenueCat.
+- Probar los datos del reloj en iPhone y en Android con Galaxy Watch (ver "Datos del reloj").
+- Configurar RevenueCat y probar compras en sandbox (ver "Suscripción").
 - Pagos de productos físicos SIEMPRE fuera de la compra in-app (Apple 3.1.3(e)).
 - Tienda: reemplazar las URLs `example.com` del seed por los links de afiliado reales; aviso de enlaces de afiliado
   [TEXTO LEGAL PENDIENTE]; definir el contenido real de los kits (D-39, el seed trae uno de ejemplo); revisar con abogado/COFEPRIS la descripción de la creatina del seed

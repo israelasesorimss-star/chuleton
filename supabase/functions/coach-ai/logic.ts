@@ -91,6 +91,8 @@ export type ModelResult =
 
 export interface CoachDeps {
   getUserId(): Promise<string | null>;
+  /** Coach IA es premium (D-41): suscripción vigente según is_premium() (migración 0012). */
+  isPremium(): Promise<boolean>;
   /** true = puede enviar; false = llegó al límite del día. */
   consumeQuota(limit: number): Promise<boolean>;
   /** Devuelve el mensaje contado si el modelo falló (decisión del dueño; solo el servidor puede). */
@@ -145,6 +147,8 @@ export function parseModelText(text: string): CoachOutput {
 export async function handleCoach(rawBody: unknown, deps: CoachDeps): Promise<HttpResult> {
   const userId = await deps.getUserId();
   if (!userId) return fail(401, "Tu sesión expiró. Vuelve a entrar.");
+  // 0) Premium ANTES de contar el mensaje o gastar en el modelo (D-41)
+  if (!(await deps.isPremium())) return fail(402, "El coach es parte de CHULETÓN Premium.");
 
   const body = (rawBody ?? {}) as { message?: unknown; conversationId?: unknown };
   const message = typeof body.message === "string" ? body.message.trim() : "";
