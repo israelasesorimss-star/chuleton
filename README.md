@@ -41,10 +41,10 @@ chuleton/
 | Pieza | Estado |
 | --- | --- |
 | Motor de cálculo | 47 pruebas pasan; tipado estricto sin errores |
-| Base de datos | Migraciones 0001–0010 + seed corren en Postgres 16 (UTF-8); 72 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in, coach, ejercicios 3D, kits, tienda) pasan |
+| Base de datos | Migraciones 0001–0011 + seed corren en Postgres 16 (UTF-8); 78 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in, coach, datos del reloj, ejercicios 3D, kits, tienda) pasan |
 | Tokens de diseño | 18 combinaciones de color cumplen contraste ≥ 4.5:1 |
 | Edge Functions | 4 funciones; `deno check` + 24 pruebas `deno test` (check-in, coach y recomendaciones de tienda con respuestas simuladas); coach-ai con el SDK oficial de Anthropic. Falta probarlas con `supabase functions serve` y una llave real |
-| App móvil | SDK 58; acceso, onboarding, Hoy, Entrenar, Progreso, Coach IA (chat con propuestas que el usuario aplica o rechaza), Tienda (afiliados y kits, compra siempre fuera de la app) y ejercicios en 3D (WebView); tipado + 80 pruebas de lógica + 66 de pantallas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
+| App móvil | SDK 58; acceso, onboarding, Hoy, Entrenar, Progreso, Coach IA (chat con propuestas que el usuario aplica o rechaza), Tienda (afiliados y kits, compra siempre fuera de la app) ejercicios en 3D (WebView) y datos del reloj (HealthKit / Health Connect, solo lectura); tipado + 87 pruebas de lógica + 77 de pantallas; bundle iOS/Android arma. Falta probar en teléfono real con Supabase real (los datos del reloj necesitan development build) |
 
 ## Cómo arrancar (para el desarrollador)
 
@@ -98,13 +98,33 @@ con `supabase storage cp --help` si tu versión del CLI difiere.) Para agregar u
 talktofit en la lista `model_3d` del seed, las traducciones que falten en `scripts/ejercicios-3d/traducciones.json`,
 y volver a preparar y subir. Más detalle en `apps/mobile/player/README.md`.
 
+## Datos del reloj (HealthKit / Health Connect)
+
+En Perfil › "Datos del reloj" el usuario conecta Salud (iPhone) o Health Connect (Android; el Galaxy Watch llega por
+Samsung Health). La app **solo lee** pasos, sueño, FC en reposo, HRV, VO2máx y peso, y sincroniza los últimos 7 días al
+abrirla. Negar permisos no rompe nada. Estas librerías son módulos nativos: **no funcionan en Expo Go**, necesitas un
+build instalable (perfil `preview` de `apps/mobile/eas.json`; antes, carga `EXPO_PUBLIC_SUPABASE_URL` y
+`EXPO_PUBLIC_SUPABASE_ANON_KEY` en las variables de EAS del proyecto):
+
+```bash
+cd apps/mobile && npx eas build --profile preview --platform android
+```
+
+```bash
+cd apps/mobile && npx eas build --profile preview --platform ios
+```
+
+(iPhone requiere cuenta de Apple Developer y que el App ID tenga HealthKit activado. En Android, el teléfono necesita
+Health Connect instalado y Samsung Health configurado para compartir con Health Connect.) Prueba de aceptación:
+conectar, negar permisos, volver a conectar, revisar que los pasos aparezcan en Hoy y el peso en Progreso.
+
 ## Antes de producción
 
 - Reemplazar alimentos y recetas de ejemplo por la base validada por nutriólogo(a).
 - Ejercicios 3D: que un entrenador revise las animaciones, los errores de técnica y su traducción ([VALIDAR ENTRENADOR]).
 - Licencia de uso del PAR-Q+.
 - Aviso de privacidad, términos y textos de consentimiento revisados por abogado.
-- Integrar HealthKit / Health Connect (módulos nativos) y RevenueCat.
+- Probar los datos del reloj en iPhone y en Android con Galaxy Watch (ver "Datos del reloj"); integrar RevenueCat.
 - Pagos de productos físicos SIEMPRE fuera de la compra in-app (Apple 3.1.3(e)).
 - Tienda: reemplazar las URLs `example.com` del seed por los links de afiliado reales; aviso de enlaces de afiliado
   [TEXTO LEGAL PENDIENTE]; definir el contenido real de los kits (D-39, el seed trae uno de ejemplo); revisar con abogado/COFEPRIS la descripción de la creatina del seed
