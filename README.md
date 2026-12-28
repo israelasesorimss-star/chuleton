@@ -41,10 +41,10 @@ chuleton/
 | Pieza | Estado |
 | --- | --- |
 | Motor de cálculo | 47 pruebas pasan; tipado estricto sin errores |
-| Base de datos | Migraciones 0001–0007 + seed corren en Postgres 16; 58 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in, coach) pasan |
+| Base de datos | Migraciones 0001–0008 + seed corren en Postgres 16 (UTF-8); 63 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in, coach, tienda) pasan |
 | Tokens de diseño | 18 combinaciones de color cumplen contraste ≥ 4.5:1 |
-| Edge Functions | 4 funciones; `deno check` + 20 pruebas `deno test` (check-in y coach con respuestas simuladas); coach-ai con el SDK oficial de Anthropic. Falta probarlas con `supabase functions serve` y una llave real |
-| App móvil | SDK 58; acceso, onboarding, Hoy, Entrenar, Progreso y Coach IA (chat con propuestas que el usuario aplica o rechaza); tipado + 68 pruebas de lógica + 43 de pantallas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
+| Edge Functions | 4 funciones; `deno check` + 24 pruebas `deno test` (check-in, coach y recomendaciones de tienda con respuestas simuladas); coach-ai con el SDK oficial de Anthropic. Falta probarlas con `supabase functions serve` y una llave real |
+| App móvil | SDK 58; acceso, onboarding, Hoy, Entrenar, Progreso, Coach IA (chat con propuestas que el usuario aplica o rechaza) y Tienda (afiliados, compra siempre fuera de la app); tipado + 73 pruebas de lógica + 53 de pantallas; bundle iOS/Android arma. Falta probar en simulador con Supabase real |
 
 ## Cómo arrancar (para el desarrollador)
 
@@ -78,3 +78,6 @@ chuleton/
 - Aviso de privacidad, términos y textos de consentimiento revisados por abogado.
 - Integrar HealthKit / Health Connect (módulos nativos) y RevenueCat.
 - Pagos de productos físicos SIEMPRE fuera de la compra in-app (Apple 3.1.3(e)).
+- Tienda: reemplazar las URLs `example.com` del seed por los links de afiliado reales; aviso de enlaces de afiliado
+  [TEXTO LEGAL PENDIENTE]; definir kits (D-37); revisar con abogado/COFEPRIS la descripción de la creatina del seed
+  ("Apoya el rendimiento…"), que es una declaración de beneficio.

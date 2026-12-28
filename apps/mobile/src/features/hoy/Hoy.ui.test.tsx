@@ -17,6 +17,8 @@ jest.mock("./use-log-food", () => ({
   useLogFood: () => ({ mutate: mockMutate, isPending: false, isError: false, error: null, variables: undefined }),
 }));
 jest.mock("./use-food-search", () => ({ MIN_SEARCH_LENGTH: 2, useFoodSearch: () => mockSearch }));
+// La tarjeta de tienda se prueba aparte (Tienda.ui.test.tsx); aquí no aparece
+jest.mock("../tienda/StoreNudge", () => ({ StoreNudge: () => null }));
 jest.mock("expo-router", () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 
 import Hoy from "../../../app/(tabs)/index";
