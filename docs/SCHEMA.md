@@ -245,7 +245,7 @@
 | --- | --- | --- | --- |
 | `id` | uuid | no | gen_random_uuid() |
 | `thread_user` | uuid | no |  |
-| `sender_id` | uuid | no |  |
+| `sender_id` | uuid | sí |  |
 | `body` | text | no |  |
 | `attachment_path` | text | sí |  |
 | `created_at` | timestamp with time zone | no | now() |

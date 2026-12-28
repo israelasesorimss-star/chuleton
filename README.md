@@ -41,10 +41,10 @@ chuleton/
 | Pieza | Estado |
 | --- | --- |
 | Motor de cálculo | 47 pruebas pasan; tipado estricto sin errores |
-| Base de datos | Migraciones 0001–0012 + seed corren en Postgres 16 (UTF-8); 85 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in, coach, suscripciones, datos del reloj, ejercicios 3D, kits, tienda) pasan |
+| Base de datos | Migraciones 0001–0013 + seed corren en Postgres 16 (UTF-8); 89 pruebas (RLS, onboarding, estilo de vida, Hoy, búsqueda, Entrenar, check-in, coach, suscripciones, datos del reloj, ejercicios 3D, kits, tienda, exportar y borrar cuenta) pasan |
 | Tokens de diseño | 18 combinaciones de color cumplen contraste ≥ 4.5:1 |
-| Edge Functions | 5 funciones (incluye el webhook de RevenueCat); `deno check` + 37 pruebas `deno test` (check-in, coach, webhook de RevenueCat y recomendaciones de tienda con respuestas simuladas); coach-ai con el SDK oficial de Anthropic. Falta probarlas con `supabase functions serve` y una llave real |
-| App móvil | SDK 58; acceso, onboarding, Hoy, Entrenar, Progreso, Coach IA (chat con propuestas que el usuario aplica o rechaza), Tienda (afiliados y kits, compra siempre fuera de la app) ejercicios en 3D (WebView) y datos del reloj (HealthKit / Health Connect, solo lectura) y suscripción (paywall con RevenueCat, Premium = Coach IA y Entrenar); tipado + 92 pruebas de lógica + 89 de pantallas; bundle iOS/Android arma. Falta probar en teléfono real con Supabase real (los datos del reloj necesitan development build) |
+| Edge Functions | 6 funciones (incluye el webhook de RevenueCat y borrar cuenta); `deno check` + 41 pruebas `deno test` (check-in, coach, webhook de RevenueCat, borrar cuenta y recomendaciones de tienda con respuestas simuladas); coach-ai con el SDK oficial de Anthropic. Falta probarlas con `supabase functions serve` y una llave real |
+| App móvil | SDK 58; acceso, onboarding, Hoy, Entrenar, Progreso, Coach IA (chat con propuestas que el usuario aplica o rechaza), Tienda (afiliados y kits, compra siempre fuera de la app) ejercicios en 3D (WebView) y datos del reloj (HealthKit / Health Connect, solo lectura) suscripción (paywall con RevenueCat, Premium = Coach IA y Entrenar), exportar y borrar cuenta, y Sentry / PostHog sin datos de salud; tipado + 95 pruebas de lógica + 96 de pantallas; bundle iOS/Android arma. Falta probar en teléfono real con Supabase real (los datos del reloj necesitan development build) |
 
 ## Cómo arrancar (para el desarrollador)
 
@@ -145,6 +145,19 @@ supabase functions deploy revenuecat-webhook --no-verify-jwt
 
 En desarrollo **sin** llaves de RevenueCat la app no bloquea pantallas (para poder probarla), pero `coach-ai` sí exige
 suscripción: para probar el coach, inserta una fila en `subscriptions` desde el SQL editor.
+
+## Beta y publicación
+
+Perfiles de EAS, variables, etiquetas de privacidad de Apple, seguridad de datos de Google y ficha de la tienda:
+**[docs/PUBLICACION.md](docs/PUBLICACION.md)**. Exportar y borrar cuenta están en Perfil (D-42); para que borrar
+funcione hay que desplegar la función:
+
+```bash
+supabase functions deploy delete-account
+```
+
+Sentry y PostHog solo se activan si pones `EXPO_PUBLIC_SENTRY_DSN` / `EXPO_PUBLIC_POSTHOG_KEY` y
+`EXPO_PUBLIC_POSTHOG_HOST`; lo que pueden recibir está en una lista blanca (`apps/mobile/src/lib/privacy-filters.ts`).
 
 ## Antes de producción
 

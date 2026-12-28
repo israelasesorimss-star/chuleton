@@ -19,6 +19,7 @@ import { getHealthSource, type Availability } from "../src/features/salud/health
 import { isHealthEnabled, lastHealthSync, setHealthEnabled, syncHealth, type SyncResult } from "../src/features/salud/health-sync";
 import { todayKey } from "../src/features/hoy/use-today";
 import { progressKey } from "../src/features/progreso/use-progress";
+import { track } from "../src/lib/telemetry";
 
 const DATA = [
   { name: "Pasos", use: "Se muestran en Hoy." },
@@ -80,6 +81,7 @@ export default function Salud() {
       const ok = await source.requestAccess();
       if (!ok) { setMessage("No diste permiso. Puedes conectarlo cuando quieras; la app funciona igual sin estos datos."); return; }
       await setHealthEnabled(true);
+      track("reloj_conectado", { plataforma: Platform.OS });
       setEnabled(true);
       await runSync();
     } catch {
