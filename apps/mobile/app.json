@@ -10,9 +10,7 @@
       "bundleIdentifier": "mx.chuleton.app",
       "supportsTablet": false,
       "infoPlist": {
-        "NSHealthShareUsageDescription": "CHULETÓN lee pasos, sueño, frecuencia cardiaca en reposo, variabilidad cardiaca, VO2máx y peso para tu progreso y tu plan.",
-        "NSCameraUsageDescription": "Para fotos de progreso y registrar comida.",
-        "NSPhotoLibraryUsageDescription": "Para elegir fotos de progreso."
+        "NSHealthShareUsageDescription": "CHULETÓN lee pasos, sueño, frecuencia cardiaca en reposo, variabilidad cardiaca, VO2máx y peso para tu progreso y tu plan."
       },
       "entitlements": {
         "com.apple.developer.healthkit": true

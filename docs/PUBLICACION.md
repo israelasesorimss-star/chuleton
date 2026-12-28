@@ -38,6 +38,9 @@ npx eas-cli submit --profile production --platform ios
 npx eas-cli submit --profile production --platform android
 ```
 
+Los errores llegan a Sentry con el archivo y la línea reales: `metro.config.js` agrega un Debug ID al bundle y el
+plugin de Sentry sube los mapas de código en cada build (si están `SENTRY_ORG`, `SENTRY_PROJECT` y `SENTRY_AUTH_TOKEN`).
+
 ### Variables de EAS (por entorno: development / preview / production)
 
 Se cargan en expo.dev → proyecto → Environment variables, o con `eas env:create`. **Nunca** en el repo.
@@ -90,7 +93,7 @@ Propuesta para que la confirme el dueño con su abogado:
 | Purchases → Purchase History | Sí (RevenueCat) | Sí | No | App Functionality |
 | Usage Data → Product Interaction | Sí (PostHog, anónimo) | No | No | Analytics |
 | Diagnostics → Crash Data / Performance Data | Sí (Sentry) | No | No | App Functionality |
-| Photos | [DATO PENDIENTE] (`NSCameraUsageDescription` y `NSPhotoLibraryUsageDescription` están en `app.json`, pero ninguna pantalla sube fotos todavía: quitarlas o confirmar la función antes de enviar) | — | — | — |
+| Photos | No (los permisos de cámara y fotos se quitaron de `app.json` porque ninguna pantalla los usa; vuelven con la función de fotos de progreso) | — | — | — |
 
 - [ ] App Tracking Transparency: **no aplica** (no hay rastreo entre apps ni publicidad).
 - [ ] URL del Aviso de privacidad: [TEXTO LEGAL PENDIENTE]
@@ -111,7 +114,10 @@ Propuesta para que la confirme el dueño con su abogado:
 | Información y rendimiento de la app → Fallas y diagnósticos | Sí | No | No | Analítica |
 
 - [ ] Datos cifrados en tránsito: sí (HTTPS).
-- [ ] La persona puede pedir que se borren sus datos: sí (en la app) + URL web para pedir el borrado sin la app: [DATO PENDIENTE]
+- [ ] La persona puede pedir que se borren sus datos: sí (en la app) + página web para pedirlo sin la app:
+  `docs/borrar-cuenta.html`. Para publicarla: GitHub → Settings → Pages → rama `main`, carpeta `/docs`. Queda en
+  `https://israelasesorimss-star.github.io/chuleton/borrar-cuenta.html`. Antes llena sus marcadores (nombre del
+  desarrollador, correo de privacidad, plazos) [DATO PENDIENTE] [TEXTO LEGAL PENDIENTE]
 - [ ] Health Connect: formulario de permisos de Health Connect en Play Console (justificar cada uno de los 6 permisos de lectura de `app.json`) [TEXTO LEGAL PENDIENTE]
 - [ ] Política de privacidad (URL): [TEXTO LEGAL PENDIENTE]
 
