@@ -353,6 +353,15 @@
 | `purchased_at` | timestamp with time zone | sí |  |
 | `order_ref` | text | sí |  |
 
+## `revenuecat_events`
+
+| Columna | Tipo | Nulo | Default |
+| --- | --- | --- | --- |
+| `id` | text | no |  |
+| `user_id` | uuid | no |  |
+| `type` | text | no |  |
+| `received_at` | timestamp with time zone | no | now() |
+
 ## `session_exercises`
 
 | Columna | Tipo | Nulo | Default |

@@ -8,8 +8,18 @@ import { isNetworkError } from "../../src/lib/network";
 import { ScreenState } from "../../src/components/ScreenState";
 import { useTrainingHistory, useWeek } from "../../src/features/entrenar/use-week";
 import { LiveSessionScreen } from "../../src/features/entrenar/LiveSessionScreen";
+import { PremiumGate } from "../../src/features/suscripcion/PremiumGate";
 
+// Premium (D-41): sin suscripción se muestra PremiumGate en lugar de la pantalla
 export default function SesionRoute() {
+  return (
+    <PremiumGate feature="Entrenar">
+      <SesionScreen />
+    </PremiumGate>
+  );
+}
+
+function SesionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const week = useWeek();
   const session = week.data?.sessions.find((s) => s.id === id);

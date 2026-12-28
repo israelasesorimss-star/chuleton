@@ -18,8 +18,18 @@ import { useSessionValue } from "../../src/features/auth/use-session";
 import { Player3D, type PlayerStatus } from "../../src/features/ejercicio-3d/Player3D";
 import { isModelId, type Mistake, type Sex } from "../../src/features/ejercicio-3d/protocol";
 import { useBodySex, useCatalog3d } from "../../src/features/ejercicio-3d/use-3d";
+import { PremiumGate } from "../../src/features/suscripcion/PremiumGate";
 
+// Premium (D-41): sin suscripción se muestra PremiumGate en lugar de la pantalla
 export default function Exercise3DScreen() {
+  return (
+    <PremiumGate feature="Los ejercicios en 3D">
+      <Exercise3DContent />
+    </PremiumGate>
+  );
+}
+
+function Exercise3DContent() {
   const { color, font, space, touch } = useTheme();
   const { modelo, nombre } = useLocalSearchParams<{ modelo: string; nombre?: string }>();
   const userId = useSessionValue()?.user.id;

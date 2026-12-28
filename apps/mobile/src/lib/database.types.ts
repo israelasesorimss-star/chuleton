@@ -475,6 +475,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"revenuecat_events": {
+                  Row: {
+                    "id": string,"received_at": string,"type": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id": string,"received_at"?: string,"type": string,"user_id": string
+                  }
+                  Update: {
+                    "id"?: string,"received_at"?: string,"type"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"session_exercises": {
                   Row: {
                     "exercise_id": string,"id": string,"position": number,"reps_max": number,"reps_min": number,"rest_sec": number | null,"session_id": string,"sets": number,"target_rpe": number | null
@@ -665,6 +679,9 @@ isOneToOne: false
 "is_household_owner":
 { Args: { "hh": string }; Returns: boolean
                            },
+"is_premium":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "pgp_armor_headers":
 { Args: { "": string }; Returns: Record<string, unknown>[]
                            },
@@ -673,6 +690,9 @@ isOneToOne: false
                            },
 "record_offer_click":
 { Args: { "p_offer": string,"p_recommendation"?: string }; Returns: string
+                           },
+"revenuecat_apply":
+{ Args: { "p_entitlement": string,"p_event_id": string,"p_event_type": string,"p_expires": string,"p_product": string,"p_read_at": string,"p_status": Database["public"]['Enums']["sub_st_t"],"p_user": string }; Returns: string
                            },
 "search_foods":
 { Args: { "max_rows"?: number,"q": string }; Returns: {

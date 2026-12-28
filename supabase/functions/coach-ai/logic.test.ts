@@ -19,6 +19,7 @@ function fakeDeps(model: ModelResult, over: Partial<CoachDeps> = {}) {
     dailyLimit: 20,
     now: () => new Date("2026-12-06T18:00:00Z"),
     getUserId: async () => "u1",
+    isPremium: async () => true,
     consumeQuota: async () => { calls.quota++; return true; },
     refundQuota: async (u) => { calls.refunds.push(u); },
     loadContext: async () => ({ profile: { goal: "perder_grasa", level: "intermedio" }, target: { kcal: 2272 } }),
@@ -143,4 +144,11 @@ Deno.test("conversación ajena (RLS no la devuelve) → se crea una nueva", asyn
 
 Deno.test("parseModelText tolera bloques ```json", () => {
   assertEquals(parseModelText("```json\n" + valid + "\n```").reply, "Cambia la zancada por sentadilla goblet esta semana.");
+});
+
+Deno.test("sin premium → 402, sin contar el mensaje ni llamar al modelo (D-41)", async () => {
+  const { deps, calls } = fakeDeps({ kind: "ok", text: '{"reply":"hola","proposed_changes":null}' }, { isPremium: async () => false });
+  const r = await handleCoach({ message: "hola" }, deps);
+  assertEquals(r.status, 402);
+  assertEquals([calls.quota, calls.model.length, calls.saved.length], [0, 0, 0]);
 });

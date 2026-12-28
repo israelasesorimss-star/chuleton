@@ -60,6 +60,11 @@ Deno.serve(async (req) => {
     dailyLimit: DAILY_LIMIT,
     now: () => new Date(),
     getUserId: async () => (await supabase.auth.getUser()).data.user?.id ?? null,
+    // Con el token del usuario: is_premium() solo mira SU fila (RLS)
+    isPremium: async () => {
+      const { data, error } = await supabase.rpc("is_premium");
+      return !error && data === true;
+    },
     // Reembolso con la llave de servicio: la app no puede llamarlo (migración 0007)
     refundQuota: async (userId) => {
       const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);

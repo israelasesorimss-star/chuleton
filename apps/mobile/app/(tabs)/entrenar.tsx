@@ -17,8 +17,18 @@ import { PrimaryButton } from "../../src/components/PrimaryButton";
 import { useWeek } from "../../src/features/entrenar/use-week";
 import { syncNow, useAutoSync, usePendingSets, useSyncStatus } from "../../src/features/entrenar/sync";
 import { WEEKDAY_LABEL, weekdayOf } from "../../src/features/entrenar/training-helpers";
+import { PremiumGate } from "../../src/features/suscripcion/PremiumGate";
 
+// Premium (D-41): sin suscripción se muestra PremiumGate en lugar de la pantalla
 export default function Entrenar() {
+  return (
+    <PremiumGate feature="Entrenar">
+      <EntrenarScreen />
+    </PremiumGate>
+  );
+}
+
+function EntrenarScreen() {
   const { color, font, space, radius, touch } = useTheme();
   useAutoSync(); // sube lo que quedó pendiente al abrir y al volver a la app
   const week = useWeek();
