@@ -10,8 +10,7 @@
       "bundleIdentifier": "mx.chuleton.app",
       "supportsTablet": false,
       "infoPlist": {
-        "NSHealthShareUsageDescription": "CHULETÓN lee pasos, sueño, frecuencia cardiaca y VO2máx para ajustar tu plan.",
-        "NSHealthUpdateUsageDescription": "CHULETÓN guarda tus entrenamientos en Salud.",
+        "NSHealthShareUsageDescription": "CHULETÓN lee pasos, sueño, frecuencia cardiaca en reposo, variabilidad cardiaca, VO2máx y peso para tu progreso y tu plan.",
         "NSCameraUsageDescription": "Para fotos de progreso y registrar comida.",
         "NSPhotoLibraryUsageDescription": "Para elegir fotos de progreso."
       },
@@ -25,15 +24,33 @@
       "permissions": [
         "android.permission.health.READ_STEPS",
         "android.permission.health.READ_SLEEP",
-        "android.permission.health.READ_HEART_RATE",
         "android.permission.health.READ_RESTING_HEART_RATE",
+        "android.permission.health.READ_HEART_RATE_VARIABILITY",
+        "android.permission.health.READ_VO2_MAX",
         "android.permission.health.READ_WEIGHT"
       ]
     },
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "CHULETÓN lee pasos, sueño, frecuencia cardiaca en reposo, variabilidad cardiaca, VO2máx y peso para tu progreso y tu plan.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
+        }
+      ],
+      "react-native-health-connect",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
