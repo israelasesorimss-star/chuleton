@@ -219,6 +219,46 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"kit_items": {
+                  Row: {
+                    "kit_id": string,"note": string | null,"position": number,"product_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "kit_id": string,"note"?: string | null,"position"?: number,"product_id": string
+                  }
+                  Update: {
+                    "kit_id"?: string,"note"?: string | null,"position"?: number,"product_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "kit_items_kit_id_fkey"
+      columns: ["kit_id"]
+isOneToOne: false
+      referencedRelation: "kits"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "kit_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"kits": {
+                  Row: {
+                    "active": boolean,"created_at": string,"description": string | null,"id": string,"name": string,"position": number,"slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"description"?: string | null,"id"?: string,"name": string,"position"?: number,"slug": string
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string,"position"?: number,"slug"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"lifestyle_profiles": {
                   Row: {
                     "created_at": string,"devices": (string)[],"family_history": string | null,"food_budget_note": string | null,"food_restrictions": string | null,"meal_times": string | null,"sleep_hours": number | null,"sports": string | null,"stress_1_10": number | null,"updated_at": string,"user_id": string,"usual_daily_steps": number | null,"who_cooks": string | null,"work_type": string | null
@@ -627,6 +667,9 @@ isOneToOne: false
                            },
 "pgp_armor_headers":
 { Args: { "": string }; Returns: Record<string, unknown>[]
+                           },
+"record_kit_click":
+{ Args: { "p_kit": string,"p_offer": string }; Returns: string
                            },
 "record_offer_click":
 { Args: { "p_offer": string,"p_recommendation"?: string }; Returns: string

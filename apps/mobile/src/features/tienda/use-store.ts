@@ -3,8 +3,10 @@
 // ------------------------------------------------------------
 // - Catálogo: products activos + sus product_offers activas.
 // - Ficha: un producto con sus ofertas y leyendas sanitarias.
-// - Clic: record_offer_click (SQL) registra clicked_at; la base
-//   decide si fue "patrocinado".
+// - Kits (migración 0010): selección de productos, SIN precio propio;
+//   cada producto se compra por separado con su link externo.
+// - Clic: record_offer_click (SQL) registra clicked_at; desde un kit,
+//   record_kit_click (reason 'kit_<slug>'). La base decide "patrocinado".
 // - Recomendación de Hoy: store-recommendations (core decide
 //   "comida" → "producto"). Que ya se sugirió comida se guarda en el
 //   teléfono (no hay columna para eso; no es dato de salud).
@@ -14,7 +16,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import * as SecureStore from "expo-secure-store";
 import { supabase } from "../../lib/supabase";
 import { useSessionValue } from "../auth/use-session";
-import { foodSuggestionStillShown } from "./store-helpers";
+import { foodSuggestionStillShown, toKits, type Kit, type KitRow } from "./store-helpers";
 
 function must<T>(res: { data: T; error: unknown }): T {
   if (res.error) throw res.error;
@@ -50,11 +52,38 @@ export function useProduct(id: string | undefined) {
   });
 }
 
+// ---------- Kits ----------
+export type { Kit } from "./store-helpers";
+
+const KIT_SELECT = `id, slug, name, description, kit_items(position, note, products(active, ${PRODUCT_SELECT}))`;
+
+export function useKits() {
+  return useQuery({
+    queryKey: ["kits"],
+    queryFn: async (): Promise<Kit[]> =>
+      toKits((must(await supabase.from("kits").select(KIT_SELECT).eq("active", true).order("position").order("name")) ?? []) as unknown as KitRow[]),
+  });
+}
+
+export function useKit(id: string | undefined) {
+  return useQuery({
+    queryKey: ["kit", id],
+    enabled: !!id,
+    queryFn: async (): Promise<Kit | null> => {
+      const row = must(await supabase.from("kits").select(KIT_SELECT).eq("id", id!).eq("active", true).maybeSingle()) as unknown as KitRow | null;
+      return row ? toKits([row])[0] ?? null : null;
+    },
+  });
+}
+
 /** Registra el clic. No bloquea abrir el link: si falla (sin red), la compra no se frena. */
 export function useRecordClick() {
   return useMutation({
-    mutationFn: async ({ offerId, recommendationId }: { offerId: string; recommendationId?: string | null }) => {
-      const { error } = await supabase.rpc("record_offer_click", { p_offer: offerId, p_recommendation: recommendationId ?? undefined });
+    mutationFn: async ({ offerId, recommendationId, kitId }: { offerId: string; recommendationId?: string | null; kitId?: string | null }) => {
+      // Desde un kit: la base valida que la oferta sea de ese kit y guarda reason 'kit_<slug>'
+      const { error } = kitId
+        ? await supabase.rpc("record_kit_click", { p_kit: kitId, p_offer: offerId })
+        : await supabase.rpc("record_offer_click", { p_offer: offerId, p_recommendation: recommendationId ?? undefined });
       if (error) throw error;
     },
   });

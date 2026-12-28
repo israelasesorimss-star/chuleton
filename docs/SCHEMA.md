@@ -97,6 +97,7 @@
 | `level` | level_t | no | 'principiante'::level_t |
 | `video_url` | text | sí |  |
 | `cues` | text | sí |  |
+| `model_3d` | text | sí |  |
 
 ## `food_logs`
 
@@ -174,6 +175,27 @@
 | `id` | uuid | no | gen_random_uuid() |
 | `name` | text | no |  |
 | `owner_id` | uuid | no |  |
+| `created_at` | timestamp with time zone | no | now() |
+
+## `kit_items`
+
+| Columna | Tipo | Nulo | Default |
+| --- | --- | --- | --- |
+| `kit_id` | uuid | no |  |
+| `product_id` | uuid | no |  |
+| `position` | integer | no | 0 |
+| `note` | text | sí |  |
+
+## `kits`
+
+| Columna | Tipo | Nulo | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | gen_random_uuid() |
+| `slug` | text | no |  |
+| `name` | text | no |  |
+| `description` | text | sí |  |
+| `position` | integer | no | 0 |
+| `active` | boolean | no | true |
 | `created_at` | timestamp with time zone | no | now() |
 
 ## `lifestyle_profiles`
