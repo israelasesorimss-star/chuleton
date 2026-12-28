@@ -159,6 +159,9 @@ supabase functions deploy delete-account
 Sentry y PostHog solo se activan si pones `EXPO_PUBLIC_SENTRY_DSN` / `EXPO_PUBLIC_POSTHOG_KEY` y
 `EXPO_PUBLIC_POSTHOG_HOST`; lo que pueden recibir está en una lista blanca (`apps/mobile/src/lib/privacy-filters.ts`).
 
+Página pública para pedir el borrado sin la app (la pide Google Play): `docs/borrar-cuenta.html`, se publica con
+GitHub Pages (ver `docs/PUBLICACION.md` §3.2).
+
 ## Antes de producción
 
 - Reemplazar alimentos y recetas de ejemplo por la base validada por nutriólogo(a).
