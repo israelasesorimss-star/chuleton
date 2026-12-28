@@ -47,13 +47,13 @@ const USER = "00000000-0000-0000-0000-00000000000a";
 const upper: PlannedSession = {
   id: "ses-upper", weekday: 2, focus: "Fuerza tren superior", isHighIntensity: false,
   exercises: [
-    { id: "se1", exerciseId: "ex-press", name: "Press de banca mancuernas", pattern: "empuje", cues: "Escápulas juntas", videoUrl: null, sets: 2, repsMin: 8, repsMax: 10, targetRpe: 8, restSec: 90 },
-    { id: "se2", exerciseId: "ex-remo", name: "Remo con mancuerna", pattern: "jalon", cues: null, videoUrl: null, sets: 1, repsMin: 8, repsMax: 10, targetRpe: null, restSec: 90 },
+    { id: "se1", exerciseId: "ex-press", name: "Press de banca mancuernas", pattern: "empuje", cues: "Escápulas juntas", videoUrl: null, model3d: null, sets: 2, repsMin: 8, repsMax: 10, targetRpe: 8, restSec: 90 },
+    { id: "se2", exerciseId: "ex-remo", name: "Remo con mancuerna", pattern: "jalon", cues: null, videoUrl: null, model3d: null, sets: 1, repsMin: 8, repsMax: 10, targetRpe: null, restSec: 90 },
   ],
 };
 const legs: PlannedSession = {
   id: "ses-legs", weekday: 3, focus: "Pierna", isHighIntensity: false,
-  exercises: [{ id: "se3", exerciseId: "ex-goblet", name: "Sentadilla goblet", pattern: "sentadilla", cues: null, videoUrl: null, sets: 4, repsMin: 8, repsMax: 10, targetRpe: 8, restSec: 120 }],
+  exercises: [{ id: "se3", exerciseId: "ex-goblet", name: "Sentadilla goblet", pattern: "sentadilla", cues: null, videoUrl: null, model3d: null, sets: 4, repsMin: 8, repsMax: 10, targetRpe: 8, restSec: 120 }],
 };
 // 2026-12-01 es martes (weekday 2); 2026-12-02 miércoles (weekday 3)
 const week = (over: Partial<WeekData> = {}): WeekData => ({
@@ -79,6 +79,15 @@ describe("Sesión en vivo", () => {
     expect(screen.getByText("Última vez: 28 kg × 9")).toBeTruthy();
     expect(screen.getByText("Carga sugerida: 28 kg (lo que lograste la última vez).")).toBeTruthy();
     expect(screen.getByText("Video: [DATO PENDIENTE]")).toBeTruthy();
+  });
+
+  it("con animación 3D muestra 'Ver cómo se hace (3D)' y abre el visor", async () => {
+    const with3d: PlannedSession = { ...upper, exercises: [{ ...upper.exercises[0], model3d: "dumbbell-bench-press" }, upper.exercises[1]] };
+    await render(<LiveSessionScreen session={with3d} userId={USER} history={history} />);
+    expect(screen.queryByText("Video: [DATO PENDIENTE]")).toBeNull();
+    await fireEvent.press(screen.getByText("Ver cómo se hace (3D)"));
+    const { router } = jest.requireMock<{ router: { push: jest.Mock } }>("expo-router");
+    expect(router.push).toHaveBeenCalledWith({ pathname: "/ejercicio-3d/[modelo]", params: { modelo: "dumbbell-bench-press", nombre: "Press de banca mancuernas" } });
   });
 
   it("registrar serie → se guarda en el teléfono con el 1RM de core y arranca el descanso", async () => {

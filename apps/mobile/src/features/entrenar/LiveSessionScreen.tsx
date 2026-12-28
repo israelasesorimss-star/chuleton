@@ -121,7 +121,14 @@ export function LiveSessionScreen({ session, userId, history }: Props) {
                 {lastTimeLabel(last) ? chip(`Última vez: ${lastTimeLabel(last)}`, true) : null}
               </View>
               {ex.cues ? <Text style={{ color: color.textMuted, fontSize: font.size.sm }}>{ex.cues}</Text> : null}
-              {ex.videoUrl ? (
+              {/* Cómo se hace: animación 3D si existe; si no, video; si no, pendiente */}
+              {ex.model3d ? (
+                <Pressable accessibilityRole="button"
+                  onPress={() => router.push({ pathname: "/ejercicio-3d/[modelo]", params: { modelo: ex.model3d!, nombre: ex.name } })}
+                  style={{ minHeight: touch.minTarget, justifyContent: "center", alignSelf: "flex-start" }}>
+                  <Text style={{ color: color.accent, fontSize: font.size.sm }}>Ver cómo se hace (3D)</Text>
+                </Pressable>
+              ) : ex.videoUrl ? (
                 <Pressable accessibilityRole="link" onPress={() => Linking.openURL(ex.videoUrl!)} style={{ minHeight: touch.minTarget, justifyContent: "center" }}>
                   <Text style={{ color: color.accent, fontSize: font.size.sm }}>Ver video del ejercicio</Text>
                 </Pressable>

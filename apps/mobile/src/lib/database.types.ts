@@ -105,14 +105,14 @@ export type Database = {
                   ]
                 },"exercises": {
                   Row: {
-                    "cues": string | null,"equipment": (string)[],"id": string,"level": Database["public"]['Enums']["level_t"],"muscles": (string)[],"name": string,"pattern": string,"video_url": string | null
+                    "cues": string | null,"equipment": (string)[],"id": string,"level": Database["public"]['Enums']["level_t"],"model_3d": string | null,"muscles": (string)[],"name": string,"pattern": string,"video_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cues"?: string | null,"equipment"?: (string)[],"id"?: string,"level"?: Database["public"]['Enums']["level_t"],"muscles"?: (string)[],"name": string,"pattern": string,"video_url"?: string | null
+                    "cues"?: string | null,"equipment"?: (string)[],"id"?: string,"level"?: Database["public"]['Enums']["level_t"],"model_3d"?: string | null,"muscles"?: (string)[],"name": string,"pattern": string,"video_url"?: string | null
                   }
                   Update: {
-                    "cues"?: string | null,"equipment"?: (string)[],"id"?: string,"level"?: Database["public"]['Enums']["level_t"],"muscles"?: (string)[],"name"?: string,"pattern"?: string,"video_url"?: string | null
+                    "cues"?: string | null,"equipment"?: (string)[],"id"?: string,"level"?: Database["public"]['Enums']["level_t"],"model_3d"?: string | null,"muscles"?: (string)[],"name"?: string,"pattern"?: string,"video_url"?: string | null
                   }
                   Relationships: [
                     
